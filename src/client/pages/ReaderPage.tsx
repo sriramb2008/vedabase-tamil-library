@@ -518,18 +518,7 @@ export function ReaderPage() {
               </button>
             </div>
           </div>
-          <div className="reader-toolbar__status" aria-live="polite">
-            {tracker.isTracking ? (
-              <span className="reading-indicator">
-                <span className="reading-indicator__dot" aria-hidden="true" />
-                வாசிப்பு நேரம் பதிவாகிறது
-              </span>
-            ) : tracker.waitingForOtherTab ? (
-              <span className="reading-indicator reading-indicator--muted">
-                மற்றொரு தாவலில் வாசிப்பு நேரம் பதிவாகிறது — இங்கே கணக்கிடப்படவில்லை
-              </span>
-            ) : null}
-          </div>
+
         </div>
 
         <div className="reader-sheet">
