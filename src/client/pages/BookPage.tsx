@@ -424,13 +424,18 @@ export function BookPage() {
           <>
             {tocError ? (
               <Notice tone="info">
-                முழு உள்ளடக்க அட்டவணையை இப்போது பெற முடியவில்லை (இணைய இணைப்பு இல்லை). நூலைப் பதிவிறக்கிய பிறகு முழுப்
-                பட்டியலும் இங்கே கிடைக்கும். இதோ முதன்மைப் பிரிவுகள்:
+                முழு உள்ளடக்க அட்டவணையை இப்போது பெற முடியவில்லை. மீண்டும் திறந்து பார்க்கவும்.
               </Notice>
             ) : null}
             {manifest.tocSummary.topLevel.length > 0 ? (
               <ol className="toc-list toc-list--fallback">
-                {manifest.tocSummary.topLevel.map((label, index) => (
+                {manifest.tocSummary.topLevel.map((label, index) => {
+                  const isKrishna = manifest.bookId === 'sm-7';
+                  // Number actual Krishna chapters in fallback too (skip intro/front matter before first chapter).
+                  const chapterOffset = 3; // first 3 are intro/front matter in sm-7 topLevel
+                  const n = isKrishna && index >= chapterOffset ? (index - chapterOffset + 1) : null;
+                  const display = n ? `${n}. ${label}` : label;
+                  return (
                   <li key={`${label}-${index}`} className="toc-item">
                     <button
                       type="button"
@@ -438,10 +443,11 @@ export function BookPage() {
                       onClick={() => void handlePickFallback(label)}
                       disabled={busyAction !== null}
                     >
-                      {label}
+                      {display}
                     </button>
                   </li>
-                ))}
+                  );
+                })}
               </ol>
             ) : (
               <p className="muted">இந்த நூலுக்கு உள்ளடக்க அட்டவணை எதுவும் மூல கோப்பில் இல்லை.</p>

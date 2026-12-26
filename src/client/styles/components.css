@@ -846,4 +846,10 @@ input[type='file']::file-selector-button:hover {
 .toc--flat .toc-row { gap: 0; }
 .toc--flat .toc-item { list-style: none; }
 .toc--flat .toc-list { padding-left: 0; margin: 0; }
-.toc--flat .toc-link, .toc--flat .toc-text { padding-left: 0; }
+.toc--flat .toc-link, .toc--flat .toc-text {
+  display: inline-block;
+  max-width: 100%;
+  padding-left: 1.75em;
+  text-indent: -1.75em;
+  overflow-wrap: anywhere;
+}
