@@ -23,6 +23,7 @@ import { useReadingTracker } from '../hooks/useReadingTracker';
 import { getDb } from '../lib/db';
 import { resolveReaderTarget, tocPathForUnit, unitHref, unitLabel } from '../lib/navigation';
 import { bookmarkId, getBookmark, putBookmark, removeBookmark } from '../lib/bookmarks';
+import { fetchContentBundle } from '../lib/api';
 import { useLibrary } from '../state/LibraryContext';
 import { useSettings } from '../state/SettingsContext';
 
@@ -167,12 +168,33 @@ export function ReaderPage() {
       try {
         const db = await getDb();
         const [stored, position] = await Promise.all([
-          db.get('bundles', bookId),
-          db.get('positions', bookId),
+          db.get('bundles', bookId).catch(() => undefined),
+          db.get('positions', bookId).catch(() => undefined),
         ]);
         if (cancelled) return;
         setSavedPosition(position ?? null);
-        setBundleState(stored ? { status: 'ready', stored } : { status: 'missing' });
+        if (stored) {
+          setBundleState({ status: 'ready', stored });
+          return;
+        }
+        // Online-first: read directly from hosted/static content when not downloaded.
+        try {
+          const bundle = await fetchContentBundle(bookId);
+          if (cancelled) return;
+          const online: StoredBundle = {
+            bookId,
+            version: Number((bundle as any).version ?? 1),
+            checksum: '',
+            bundle,
+          };
+          setBundleState({ status: 'ready', stored: online });
+          return;
+        } catch (err) {
+          if (cancelled) return;
+          setActionError((err as Error).message || 'ஆன்லைனில் உள்ளடக்கத்தை ஏற்ற முடியவில்லை.');
+          setBundleState({ status: 'missing' });
+          return;
+        }
       } catch {
         if (!cancelled) setBundleState({ status: 'missing' });
       }

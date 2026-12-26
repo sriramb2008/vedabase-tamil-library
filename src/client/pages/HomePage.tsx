@@ -1,6 +1,5 @@
 ﻿import { Link } from 'react-router-dom';
 import { BookGrid } from '../components/BookGrid';
-import { FirstRunPrompt } from '../components/FirstRunPrompt';
 import { Footer } from '../components/Footer';
 import { Header } from '../components/Header';
 import { NavBar } from '../components/NavBar';
@@ -104,7 +103,6 @@ export function HomePage() {
             </header>
 
             <SyncStatusBanner />
-            <FirstRunPrompt />
 
             {offline && totalCatalogueCount > 0 ? (
               <Notice tone="info">

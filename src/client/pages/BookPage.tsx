@@ -148,7 +148,7 @@ export function BookPage() {
     setActionError(null);
     setBusyAction('read');
     try {
-      if (!local) await downloadBook(manifest);
+      // Online-first: open reader directly. The reader loads hosted/static content if not downloaded.
       await goToReader();
     } catch (err) {
       setActionError((err as Error).message || 'நூலைத் திறக்க முடியவில்லை.');
@@ -186,13 +186,12 @@ export function BookPage() {
     }
   };
 
-  /** Offline fallback TOC: download first, then jump to the matching top-level TOC entry. */
+  /** Offline fallback TOC: open reader (reader will load online if needed). */
   const handlePickFallback = async (label: string): Promise<void> => {
     if (!manifest || busyAction) return;
     setActionError(null);
     setBusyAction('pick');
     try {
-      if (!local) await downloadBook(manifest);
       let node: TocNode | undefined;
       try {
         const db = await getDb();
@@ -450,15 +449,13 @@ export function BookPage() {
 
           <div className="book-actions">
             <button type="button" className="btn btn--primary" onClick={() => void handleRead()} disabled={busy}>
-              {downloading || busyAction === 'read'
-                ? local
-                  ? 'திறக்கிறது…'
-                  : 'பதிவிறக்கி வாசிக்கிறது…'
+              {busyAction === 'read'
+                ? 'திறக்கிறது…'
                 : local
                   ? position
                     ? 'வாசிப்பைத் தொடரவும்'
                     : 'வாசிக்கத் தொடங்கு'
-                  : 'பதிவிறக்கி வாசிக்க'}
+                  : 'ஆன்லைனில் வாசிக்க'}
             </button>
             {local ? (
               <>
@@ -501,7 +498,7 @@ export function BookPage() {
             ) : downloading ? (
               'சரிபார்ப்புடன் பதிவிறக்குகிறது…'
             ) : (
-              'ஆஃப்லைனில் வாசிக்க இந்த நூலை உங்கள் சாதனத்தில் பதிவிறக்கவும்.'
+              'ஆன்லைனில் உடனே வாசிக்கலாம். ஆஃப்லைனுக்காக விரும்பினால் பதிவிறக்கவும்.'
             )}
           </p>
           {savedLabel ? <p className="book-saved-position">கடைசியாக வாசித்த இடம்: {savedLabel}</p> : null}

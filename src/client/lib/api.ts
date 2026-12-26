@@ -134,6 +134,19 @@ export async function fetchTocApi(bookId: string, signal?: AbortSignal): Promise
   }
 }
 
+export async function fetchContentBundle(bookId: string, signal?: AbortSignal): Promise<import('../../shared/types').ContentBundle> {
+  const staticUrl = `${STATIC_API}/books/${encodeURIComponent(bookId)}/content.json`;
+  try {
+    const data = await request<import('../../shared/types').ContentBundle>(`/books/${encodeURIComponent(bookId)}/content`, { signal });
+    if (data && typeof data === 'object' && Array.isArray((data as any).units) && Array.isArray((data as any).toc)) return data as any;
+    return await fetchStaticJson(staticUrl, signal);
+  } catch (err) {
+    if ((err as Error).name === 'AbortError') throw err;
+    if (shouldFallbackToStatic(err) || err instanceof ApiError) return fetchStaticJson(staticUrl, signal);
+    throw err;
+  }
+}
+
 export async function fetchContentBuffer(bookId: string, signal?: AbortSignal): Promise<ArrayBuffer> {
   const staticUrl = `${STATIC_API}/books/${encodeURIComponent(bookId)}/content.json`;
   try {

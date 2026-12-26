@@ -1,6 +1,5 @@
 ﻿import { Link } from 'react-router-dom';
 import { BookGrid } from '../components/BookGrid';
-import { FirstRunPrompt } from '../components/FirstRunPrompt';
 import { EmptyState, LoadingState, Notice } from '../components/States';
 import { SyncStatusBanner } from '../components/SyncStatusBanner';
 import { groupCatalogue } from '../lib/catalogue';
@@ -22,7 +21,6 @@ export function LibraryPage() {
       </header>
 
       <SyncStatusBanner />
-      <FirstRunPrompt />
 
       {offline && bookCount > 0 ? (
         <Notice tone="info">
