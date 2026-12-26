@@ -3,7 +3,19 @@ import { Link } from 'react-router-dom';
 import type { TocNode } from '../../shared/types';
 import { readerHref } from '../lib/navigation';
 
-const REDUNDANT_CHAPTER_LABEL = /^(அத்தியாயம்|Chapter)s*[0-9௦-௯]+$/i;
+const REDUNDANT_CHAPTER_LABEL = /^(அத்தியாயம்|Chapter)s*([0-9௦-௯]+)$/i;
+function parseChapterNum(label: string): number | null {
+  const m = label.trim().match(REDUNDANT_CHAPTER_LABEL);
+  if (!m) return null;
+  const raw = m[2];
+  // ASCII digits
+  if (/^[0-9]+$/.test(raw)) return parseInt(raw, 10);
+  // Tamil digits
+  const tamil = '௦௧௨௩௪௫௬௭௮௯';
+  let n = 0;
+  for (const ch of raw) { const i = tamil.indexOf(ch); if (i < 0) return null; n = n * 10 + i; }
+  return n;
+}
 function normalizeKrishnaBookToc(nodes: TocNode[]): TocNode[] {
   return nodes.map((node) => {
     const children = normalizeKrishnaBookToc(node.children ?? []);
@@ -14,7 +26,11 @@ function normalizeKrishnaBookToc(nodes: TocNode[]): TocNode[] {
       REDUNDANT_CHAPTER_LABEL.test(children[0].label.trim()) &&
       (node.sectionId || node.unitId)
     ) {
-      return { ...node, children: [] };
+      const chapterNum = parseChapterNum(children[0].label);
+      // User-facing numbering: அறிமுகம் (அத்தியாயம் 1) stays unnumbered intro; real chapters start at 1.
+      const displayNum = chapterNum && chapterNum > 1 ? chapterNum - 1 : null;
+      const label = displayNum && !/^\d+\.\s/.test(node.label.trim()) ? `${displayNum}. ${node.label.trim()}` : node.label;
+      return { ...node, label, children: [] };
     }
     // Collapse a single child that points to the same section and adds no distinct navigation.
     if (
