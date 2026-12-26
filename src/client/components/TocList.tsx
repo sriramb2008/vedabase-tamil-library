@@ -17,8 +17,9 @@ function parseChapterNum(label: string): number | null {
   return n;
 }
 function normalizeKrishnaBookToc(nodes: TocNode[]): TocNode[] {
-  return nodes.map((node) => {
-    const children = normalizeKrishnaBookToc(node.children ?? []);
+  let chapterSeq = 0;
+  const walk = (items: TocNode[]): TocNode[] => items.map((node) => {
+    const children = walk(node.children ?? []);
     // Collapse a single redundant chapter-number child (அத்தியாயம் N) under the real Tamil title.
     if (
       children.length === 1 &&
@@ -27,9 +28,10 @@ function normalizeKrishnaBookToc(nodes: TocNode[]): TocNode[] {
       (node.sectionId || node.unitId)
     ) {
       const chapterNum = parseChapterNum(children[0].label);
-      // User-facing numbering: அறிமுகம் (அத்தியாயம் 1) stays unnumbered intro; real chapters start at 1.
-      const displayNum = chapterNum && chapterNum > 1 ? chapterNum - 1 : null;
-      const label = displayNum && !/^\d+\.\s/.test(node.label.trim()) ? `${displayNum}. ${node.label.trim()}` : node.label;
+      // Keep the first intro chapter (அத்தியாயம் 1 / அறிமுகம்) unnumbered; number actual chapters sequentially.
+      const isIntroChapter = chapterNum === 1;
+      const displayNum = isIntroChapter ? null : ++chapterSeq;
+      const label = displayNum && !/^d+.s/.test(node.label.trim()) ? `${displayNum}. ${node.label.trim()}` : node.label;
       return { ...node, label, children: [] };
     }
     // Collapse a single child that points to the same section and adds no distinct navigation.
@@ -43,6 +45,7 @@ function normalizeKrishnaBookToc(nodes: TocNode[]): TocNode[] {
     }
     return { ...node, children };
   });
+  return walk(nodes);
 }
 
 interface TocListProps {
