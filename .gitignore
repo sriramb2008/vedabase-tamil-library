@@ -12,9 +12,9 @@ coverage/
 !.env.example
 
 # Local private data: database, uploaded/imported masters, staging copies
-data/
-storage/
-staging/
+/data/
+/storage/
+/staging/
 *.sqlite
 *.sqlite-*
 *.db

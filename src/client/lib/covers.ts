@@ -7,11 +7,20 @@ export async function fetchCoverBlob(url: string, signal?: AbortSignal): Promise
   try {
     const res = await fetch(url, { credentials: 'same-origin', signal });
     if (!res.ok) return null;
-    const type = res.headers.get('content-type') ?? '';
-    if (!type.startsWith('image/')) return null;
+    const type = (res.headers.get('content-type') ?? '').toLowerCase();
+    // Static hosts may serve extensionless cover files as application/octet-stream.
+    const looksLikeImage =
+      type.startsWith('image/') ||
+      type === 'application/octet-stream' ||
+      type === 'binary/octet-stream' ||
+      type === '';
+    if (!looksLikeImage) return null;
     const blob = await res.blob();
     if (blob.size === 0 || blob.size > MAX_COVER_BYTES) return null;
-    return blob.type.startsWith('image/') ? blob : new Blob([blob], { type });
+    if (blob.type.startsWith('image/')) return blob;
+    // Preserve a known image type; otherwise let the browser sniff from bytes.
+    if (type.startsWith('image/')) return new Blob([blob], { type });
+    return blob;
   } catch (err) {
     if ((err as Error).name === 'AbortError') throw err;
     return null;
