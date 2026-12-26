@@ -1,5 +1,4 @@
-﻿import { useEffect, useRef, useState } from 'react';
-import { useCoverUrl } from '../hooks/useCoverUrl';
+﻿import { useEffect, useState } from 'react';
 
 interface BookCoverProps {
   bookId: string;
@@ -10,45 +9,36 @@ interface BookCoverProps {
 }
 
 /**
- * Shows the book's original EPUB cover (cached on-device) inside a consistent frame, with an
- * original flat-colour emblem fallback when no cover exists or the device is offline uncached.
+ * Shows the book's original EPUB cover. Uses the real cover URL directly for reliability
+ * (static-hosted extensionless JPEGs are still decodable by the browser). Falls back to the
+ * original emblem only when no cover exists or the image truly cannot be loaded.
  */
 export function BookCover({ bookId, title, coverUrl, size = 'grid', eager = false }: BookCoverProps) {
-  const { url, loading, retry } = useCoverUrl(bookId, coverUrl);
   const [failed, setFailed] = useState(false);
-  const retriedRef = useRef(false);
+  const [retry, setRetry] = useState(0);
 
   useEffect(() => {
     setFailed(false);
-    retriedRef.current = false;
-  }, [bookId, coverUrl, url]);
+    setRetry(0);
+  }, [bookId, coverUrl]);
 
-  const showImage = Boolean(url) && !failed;
-
-  const handleError = () => {
-    // If a stale/bad cached blob was used, clear cache and refetch once.
-    if (!retriedRef.current) {
-      retriedRef.current = true;
-      setFailed(false);
-      retry();
-      return;
-    }
-    setFailed(true);
-  };
+  const src = coverUrl ? (retry > 0 ? `${coverUrl}${coverUrl.includes('?') ? '&' : '?'}v=${retry}` : coverUrl) : null;
+  const showImage = Boolean(src) && !failed;
 
   return (
     <div className={`book-cover book-cover--${size}${showImage ? ' has-image' : ''}`}>
       {showImage ? (
         <img
           className="book-cover__img"
-          src={url ?? undefined}
+          src={src ?? undefined}
           alt={`${title} — நூல் அட்டை`}
           loading={eager ? 'eager' : 'lazy'}
           decoding="async"
-          onError={handleError}
+          onError={() => {
+            if (retry < 1 && coverUrl) setRetry((n) => n + 1);
+            else setFailed(true);
+          }}
         />
-      ) : loading ? (
-        <div className="book-cover__skeleton" aria-hidden="true" />
       ) : (
         <div className="book-cover__fallback" role="img" aria-label={`${title} — நூல் அட்டை`}>
           <span className="book-cover__emblem" aria-hidden="true">
