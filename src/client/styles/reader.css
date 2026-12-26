@@ -378,7 +378,8 @@
 }
 
 /* Source labels such as "மொழிபெயர்ப்பு" / "பொருளுரை" when they stand as their own paragraph. */
-.scripture-body p.vb-label {
+.scripture-body p.vb-label,
+.scripture-body h3.vb-label {
   margin: 1.6em 0 0.45em;
   text-align: center;
   font-family: var(--font-reader);
@@ -389,9 +390,14 @@
   color: var(--link);
 }
 
-.scripture-body p.vb-label--purport {
-  font-size: 1.1em;
+.scripture-body .vb-label--purport,
+.scripture-body h3.vb-purport-heading {
+  display: block;
+  font-size: 1.12em;
   margin-top: 1.8em;
+  margin-bottom: 0.75em;
+  text-align: center;
+  font-weight: 700;
 }
 
 /* Translation paragraphs (after "மொழிபெயர்ப்பு" / "Translation" label). */
@@ -406,6 +412,7 @@
   padding-left: 0.85em;
   border-left: 2px solid var(--border-strong);
   font-size: 0.97em;
+  text-align: left;
 }
 
 .scripture-body p.vb-purport--first {

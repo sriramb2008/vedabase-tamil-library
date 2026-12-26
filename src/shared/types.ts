@@ -346,14 +346,19 @@ export interface ReadingPosition {
 }
 
 export interface Bookmark {
-  id: string;
+  id: string; // stable: bookId|unitId|fragment
   bookId: string;
-  sectionId: string;
-  fragment?: string;
-  sectionTitle?: string;
   bookTitle: string;
+  sectionId?: string;
+  chapterTitle?: string;
+  sectionTitle?: string;
+  unitId?: string;
+  unitLabel?: string;
+  fragment?: string;
+  href: string;
   excerpt?: string;
   createdAt: string;
+  updatedAt: string;
 }
 
 export interface ReadingSession {

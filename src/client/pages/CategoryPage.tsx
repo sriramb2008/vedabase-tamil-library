@@ -3,6 +3,7 @@ import { BookCover } from '../components/BookCover';
 import { EmptyState, LoadingState, Notice } from '../components/States';
 import { formatBytes } from '../../shared/format';
 import { formatNumber, truncateText } from '../lib/catalogue';
+import { formatSbVolumeTitle } from '../lib/catalogue';
 import { useLibrary } from '../state/LibraryContext';
 
 /** Category page: large serif title and a clean vertical list of books (no colourful cards). */
@@ -87,12 +88,12 @@ export function CategoryPage() {
           return (
             <li key={book.bookId} className="book-list__item">
               <Link to={`/books/${book.bookId}`} className="book-list__cover" aria-hidden="true" tabIndex={-1}>
-                <BookCover bookId={book.bookId} title={book.title} coverUrl={book.coverUrl} size="thumb" />
+                <BookCover bookId={book.bookId} title={formatSbVolumeTitle(book.title, book.bookId)} coverUrl={book.coverUrl} size="thumb" />
               </Link>
               <div className="book-list__body">
                 <h2 className="book-list__title">
                   <Link to={`/books/${book.bookId}`} className="toc-link toc-link--top">
-                    {book.title}
+                    {formatSbVolumeTitle(book.title, book.bookId)}
                   </Link>
                 </h2>
                 {book.author ? <p className="book-list__author">{book.author}</p> : null}

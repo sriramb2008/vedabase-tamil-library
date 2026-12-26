@@ -97,8 +97,8 @@ async function fetchStaticJson<T>(path: string, signal?: AbortSignal): Promise<T
 
 function shouldFallbackToStatic(err: unknown): boolean {
   if (!(err instanceof ApiError)) return false;
-  // Network unavailable (offline/static host) or API route missing on static hosting.
-  return err.status === 0 || err.status === 404 || err.status === 405;
+  // Network unavailable, static hosting, or a dev proxy with no backend.
+  return err.status === 0 || err.status === 404 || err.status === 405 || err.status === 502 || err.status === 503 || err.status === 504;
 }
 
 function isApiPayload(value: unknown): boolean {

@@ -6,6 +6,7 @@ import { fetchTocApi } from '../lib/api';
 import { formatNumber, getCollection, truncateText } from '../lib/catalogue';
 import { getDb } from '../lib/db';
 import { readerHref, unitHref } from '../lib/navigation';
+import { formatSbVolumeTitle } from '../lib/catalogue';
 import { useLibrary } from '../state/LibraryContext';
 import { useToast } from '../state/ToastContext';
 import { BookCover } from '../components/BookCover';
@@ -270,12 +271,12 @@ export function BookPage() {
               return (
                 <li key={volume.bookId} className="book-list__item">
                   <Link to={`/books/${volume.bookId}`} className="book-list__cover" aria-hidden="true" tabIndex={-1}>
-                    <BookCover bookId={volume.bookId} title={volume.title} coverUrl={volume.coverUrl} size="thumb" />
+                    <BookCover bookId={volume.bookId} title={formatSbVolumeTitle(volume.volumeLabel ?? volume.title, volume.bookId)} coverUrl={volume.coverUrl} size="thumb" />
                   </Link>
                   <div className="book-list__body">
                     <h3 className="book-list__title">
                       <Link to={`/books/${volume.bookId}`} className="toc-link toc-link--top">
-                        {volume.volumeLabel ?? volume.title}
+                        {formatSbVolumeTitle(volume.volumeLabel ?? volume.title, volume.bookId)}
                       </Link>
                     </h3>
                     {volume.subtitle ? <p className="book-list__subtitle">{volume.subtitle}</p> : null}
@@ -401,13 +402,13 @@ export function BookPage() {
 
       <article className="book-hero">
         <div className="book-hero__cover">
-          <BookCover bookId={manifest.bookId} title={manifest.title} coverUrl={manifest.coverUrl} size="hero" eager />
+          <BookCover bookId={manifest.bookId} title={formatSbVolumeTitle(manifest.title, manifest.bookId)} coverUrl={manifest.coverUrl} size="hero" eager />
         </div>
         <div className="book-hero__info">
           <p className="eyebrow">
             <Link to={`/category/${manifest.category}`}>{manifest.categoryLabel}</Link>
           </p>
-          <h1 className="page-title">{manifest.title}</h1>
+          <h1 className="page-title">{formatSbVolumeTitle(manifest.title, manifest.bookId)}</h1>
           {manifest.subtitle ? <p className="book-subtitle">{manifest.subtitle}</p> : null}
           {manifest.author ? <p className="book-author">{manifest.author}</p> : null}
           <dl className="book-facts">

@@ -39,8 +39,8 @@ export function ContactPage() {
               அமைப்புகள்
             </Link>{' '}
             மற்றும்{' '}
-            <Link to="/tools" className="text-link">
-              கருவிகள்
+            <Link to="/bookmarks" className="text-link">
+              புக்மார்க்குகள்
             </Link>{' '}
             பக்கங்களில் காணலாம்.
           </li>

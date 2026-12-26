@@ -1,3 +1,4 @@
+﻿import { Link } from 'react-router-dom';
 import { BookGrid } from '../components/BookGrid';
 import { FirstRunPrompt } from '../components/FirstRunPrompt';
 import { Footer } from '../components/Footer';
@@ -7,23 +8,58 @@ import { SearchForm } from '../components/SearchForm';
 import { EmptyState, LoadingState, Notice } from '../components/States';
 import { SyncStatusBanner } from '../components/SyncStatusBanner';
 import { Logo } from '../components/Logo';
+import { groupCatalogue } from '../lib/catalogue';
+import { useScrollReveal } from '../hooks/useScrollReveal';
 import { useLibrary } from '../state/LibraryContext';
 
 /**
  * Home page in the Bhaktivedanta VedaBase visual theme:
  * gold header → cream hero (heading, description, search, circular emblem) → gold nav bar →
- * content-cream section with the responsive grid of available books (original covers).
+ * content-cream section with a featured selection of books (original covers).
  */
 export function HomePage() {
   const { catalogue, catalogueLoading, catalogueError, offline, refreshCatalogue } = useLibrary();
-  const collections = catalogue?.collections ?? [];
-  const books = (catalogue?.books ?? []).filter((b) => !b.collectionId);
-  const topLevelCount = collections.length + books.length;
+  const groups = catalogue ? groupCatalogue(catalogue) : [];
+  // Flatten in the same sequence as Library: each group in catalogue order, collections then books.
+  const libraryOrder: Array<{ kind: 'book'; book: (typeof groups)[number]['books'][number] } | { kind: 'collection'; collection: (typeof groups)[number]['collections'][number] }> = [];
+  for (const g of groups) {
+    for (const collection of g.collections) libraryOrder.push({ kind: 'collection', collection });
+    for (const book of g.books) libraryOrder.push({ kind: 'book', book });
+  }
+
+  const bg = libraryOrder.find((e) => e.kind === 'book' && (e.book.bookId === 'bg-2' || e.book.category === 'bhagavad-gita'));
+  const sb = libraryOrder.find((e) => e.kind === 'collection' && e.collection.collectionId === 'srimad-bhagavatam');
+  const krishna = libraryOrder.find((e) => e.kind === 'book' && e.book.bookId === 'sm-7');
+  const pickedKeys = new Set<string>();
+  const keyOf = (e: (typeof libraryOrder)[number]) => (e.kind === 'book' ? `book:${e.book.bookId}` : `collection:${e.collection.collectionId}`);
+
+  const featured: typeof libraryOrder = [];
+  for (const pick of [bg, sb, krishna]) {
+    if (!pick) continue;
+    const k = keyOf(pick);
+    if (pickedKeys.has(k)) continue;
+    pickedKeys.add(k);
+    featured.push(pick);
+  }
+  for (const entry of libraryOrder) {
+    if (featured.length >= 6) break;
+    const k = keyOf(entry);
+    if (pickedKeys.has(k)) continue;
+    pickedKeys.add(k);
+    featured.push(entry);
+  }
+  const topLevelCount = featured.length;
+  const totalCatalogueCount = libraryOrder.length;
+  useScrollReveal(topLevelCount);
+
+  const scrollToBooks = () => {
+    document.getElementById('home-library-title')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   return (
     <div className="home">
       <Header />
-      <main id="main-content" tabIndex={-1}>
+      <main id="main-content" tabIndex={-1} className="page-transition">
         <section className="hero" aria-labelledby="hero-title">
           <div className="hero__inner">
             <div className="hero__copy">
@@ -39,6 +75,12 @@ export function HomePage() {
               <div className="hero__search">
                 <SearchForm variant="hero" />
               </div>
+              <button type="button" className="hero-scroll" onClick={scrollToBooks} aria-label="நூல்கள் பகுதிக்கு செல்ல">
+                <span className="hero-scroll__label">நூல்களை காண</span>
+                <span className="hero-scroll__arrow" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="22" height="22" focusable="false"><path d="M12 5v12m0 0 5-5m-5 5-5-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                </span>
+              </button>
             </div>
             <div className="hero__emblem">
               <Logo className="hero__logo" size={300} alt="Bhaktivedanta VedaBase Tamil சின்னம்" />
@@ -50,13 +92,13 @@ export function HomePage() {
 
         <section className="home-library" aria-labelledby="home-library-title">
           <div className="container">
-            <header className="section-head">
+            <header className="section-head reveal-on-scroll">
               <h2 id="home-library-title" className="section-title">
                 நூல்கள்
               </h2>
               <p className="section-lead">
-                {books.length > 0
-                  ? `வெளியிடப்பட்ட ${topLevelCount} நூல்கள் — அட்டைகளைத் தேர்ந்தெடுத்து வாசிக்கத் தொடங்குங்கள்.`
+                {totalCatalogueCount > 0
+                  ? `முக்கிய நூல்கள் — முழு நூலகத்தையும் காண கீழே உள்ள பொத்தானை அழுத்துங்கள்.`
                   : 'வாசிக்கத் தயாராக இருக்கும் நூல்கள் இங்கே காண்பிக்கப்படும்.'}
               </p>
             </header>
@@ -64,22 +106,22 @@ export function HomePage() {
             <SyncStatusBanner />
             <FirstRunPrompt />
 
-            {offline && topLevelCount > 0 ? (
+            {offline && totalCatalogueCount > 0 ? (
               <Notice tone="info">
                 இணைய இணைப்பு இல்லை — சேமிக்கப்பட்ட நூல் பட்டியல் காட்டப்படுகிறது. பதிவிறக்கிய நூல்களை ஆஃப்லைனில் வாசிக்கலாம்.
               </Notice>
             ) : null}
 
-            {topLevelCount === 0 && catalogueLoading ? (
+            {totalCatalogueCount === 0 && catalogueLoading ? (
               <LoadingState label="நூல் பட்டியல் ஏற்றப்படுகிறது…" />
-            ) : topLevelCount === 0 && catalogueError ? (
+            ) : totalCatalogueCount === 0 && catalogueError ? (
               <Notice tone="error">
                 {catalogueError}{' '}
                 <button type="button" className="btn btn--quiet btn--inline" onClick={() => void refreshCatalogue()}>
                   மீண்டும் முயலவும்
                 </button>
               </Notice>
-            ) : topLevelCount === 0 ? (
+            ) : totalCatalogueCount === 0 ? (
               <EmptyState title="இன்னும் எந்த நூலும் வெளியிடப்படவில்லை.">
                 <p>
                   நிர்வாகி நூல்களை இறக்குமதி செய்து வெளியிட்ட பிறகு அவை இங்கே தோன்றும்.{' '}
@@ -87,7 +129,17 @@ export function HomePage() {
                 </p>
               </EmptyState>
             ) : (
-              <BookGrid books={books} collections={collections} eagerCount={8} showCollectionDetails={false} showAuthors={false} />
+              <>
+                <div className="reveal-on-scroll">
+                  <BookGrid items={featured} eagerCount={6} showCollectionDetails={false} showAuthors={false} showTitles={false} />
+                </div>
+                <div className="home-library__cta reveal-on-scroll">
+                  <Link to="/library" className="btn btn--primary home-view-all">
+                    <span>அனைத்து நூல்களையும் காண்க</span>
+                    <span className="home-view-all__arrow" aria-hidden="true">→</span>
+                  </Link>
+                </div>
+              </>
             )}
           </div>
         </section>

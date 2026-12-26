@@ -35,6 +35,7 @@ import './styles/components.css';
 import './styles/pages.css';
 import './styles/reader.css';
 import './styles/admin.css';
+import './styles/animations.css';
 
 import App from './App';
 

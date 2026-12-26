@@ -6,6 +6,7 @@ import { BookCover } from '../components/BookCover';
 import { FirstRunPrompt } from '../components/FirstRunPrompt';
 import { EmptyState, LoadingState, Notice } from '../components/States';
 import { SyncStatusBanner } from '../components/SyncStatusBanner';
+import { formatSbVolumeTitle } from '../lib/catalogue';
 import { useLibrary } from '../state/LibraryContext';
 import { useSettings } from '../state/SettingsContext';
 import { useToast } from '../state/ToastContext';
@@ -45,7 +46,7 @@ export function DownloadsPage() {
   const handleDownloadOne = async (manifest: BookManifest) => {
     try {
       await downloadBook(manifest);
-      showToast(`“${manifest.title}” பதிவிறக்கப்பட்டது.`, { tone: 'success' });
+      showToast(`“${formatSbVolumeTitle(manifest.title, manifest.bookId)}” பதிவிறக்கப்பட்டது.`, { tone: 'success' });
     } catch {
       // Per-book error is surfaced from downloadErrors below.
     }
@@ -149,12 +150,12 @@ export function DownloadsPage() {
             return (
               <li key={book.bookId} className="download-row">
                 <Link to={`/books/${book.bookId}`} className="download-row__cover" tabIndex={-1} aria-hidden="true">
-                  <BookCover bookId={book.bookId} title={book.title} coverUrl={book.coverUrl} size="thumb" />
+                  <BookCover bookId={book.bookId} title={formatSbVolumeTitle(book.title, book.bookId)} coverUrl={book.coverUrl} size="thumb" />
                 </Link>
                 <div className="download-row__body">
                   <h2 className="download-row__title">
                     <Link to={`/books/${book.bookId}`} className="toc-link">
-                      {book.title}
+                      {formatSbVolumeTitle(book.title, book.bookId)}
                     </Link>
                   </h2>
                   <p className="download-row__meta">

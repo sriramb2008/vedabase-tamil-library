@@ -719,3 +719,23 @@
   width: 100%;
   height: 10px;
 }
+
+/* Account menu */
+.account-menu { position: relative; }
+.account-menu__trigger { background: transparent; border: 0; cursor: pointer; }
+.account-menu__panel {
+  position: absolute; right: 0; top: calc(100% + 10px); width: min(320px, calc(100vw - 24px));
+  background: var(--surface, #fffaf1); color: var(--ink, #2b1d0f); border: 1px solid var(--line, rgba(90,58,24,.2));
+  border-radius: 14px; padding: 14px; box-shadow: 0 14px 30px rgba(40,24,10,.14); z-index: 50;
+}
+.account-menu__name { margin: 0; font-weight: 700; }
+.account-menu__status { margin: 4px 0 12px; font-size: .92rem; color: var(--muted, #6b5a47); }
+.account-menu__google { width: 100%; justify-content: center; margin-bottom: 10px; }
+.account-menu__link { display: block; padding: 8px 0; color: var(--accent, #8a5a1f); text-decoration: none; font-weight: 600; }
+.account-menu__message { margin: 10px 0 0; font-size: .88rem; color: var(--muted, #6b5a47); line-height: 1.45; }
+@media (max-width: 640px) {
+  .site-header__inner { gap: 10px; align-items: flex-start; }
+  .site-header__actions { margin-left: auto; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .brand__title { font-size: 1.35rem; line-height: 1.1; }
+  .brand__sub { font-size: .82rem; }
+}

@@ -60,3 +60,46 @@ export function formatNumber(value: number): string {
     return String(value);
   }
 }
+
+
+const SB_VOLUME_NUMBERS: Record<string, string> = {
+  'sb-1': '1',
+  'sb-2': '2',
+  'sb-3': '3.1',
+  'sb-4': '3.2',
+  'sb-5': '4.1',
+  'sb-6': '4.2',
+  'sb-7': '5',
+  'sb-8': '6',
+  'sb-9': '7',
+  'sb-10': '8',
+  'sb-11': '9',
+  'sb-12': '10.1',
+  'sb-13': '10.2',
+  'sb-14': '10.3',
+  'sb-15': '10.4',
+  'sb-16': '11.1',
+  'sb-17': '11.2',
+  'sb-18': '12',
+};
+
+export function sbVolumeNumber(bookId: string): string | null {
+  return SB_VOLUME_NUMBERS[bookId] ?? null;
+}
+
+/** Display title for a Śrīmad-Bhāgavatam volume with its canto/part number immediately after the book name. */
+export function formatSbVolumeTitle(title: string, bookId: string): string {
+  const n = SB_VOLUME_NUMBERS[bookId];
+  if (!n) return title;
+  // Strip any previously appended trailing number.
+  const trailing = new RegExp(`\\s*[—–-]\\s*${n.replace(/\./g,'\\.')}\\s*$`);
+  let base = title.replace(trailing, '').trim();
+  const rest = base
+    .replace(/^ஸ்ரீமத்\s+பாகவதம்\s*/i, '')
+    .replace(/^[\s\-–—:]+/, '')
+    .replace(/\s+/g, ' ')
+    .replace(/\s*-\s*பாகம்/g, ' - பாகம்')
+    .trim();
+  if (!rest) return `ஸ்ரீமத் பாகவதம் ${n}`;
+  return `ஸ்ரீமத் பாகவதம் ${n} - ${rest}`;
+}

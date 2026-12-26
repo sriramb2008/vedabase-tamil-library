@@ -8,7 +8,7 @@ import {
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { SETTINGS_LIMITS } from '../../shared/constants';
 import { clamp } from '../../shared/format';
-import type { ReadingPosition, StoredBundle } from '../../shared/types';
+import type { Bookmark, ReadingPosition, StoredBundle } from '../../shared/types';
 import { Header } from '../components/Header';
 import {
   ArrowLeftIcon,
@@ -22,6 +22,7 @@ import { TocList } from '../components/TocList';
 import { useReadingTracker } from '../hooks/useReadingTracker';
 import { getDb } from '../lib/db';
 import { resolveReaderTarget, tocPathForUnit, unitHref, unitLabel } from '../lib/navigation';
+import { bookmarkId, getBookmark, putBookmark, removeBookmark } from '../lib/bookmarks';
 import { useLibrary } from '../state/LibraryContext';
 import { useSettings } from '../state/SettingsContext';
 
@@ -59,6 +60,7 @@ export function ReaderPage() {
   const [savedPosition, setSavedPosition] = useState<ReadingPosition | null>(null);
   const [tocOpen, setTocOpen] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [bookmarked, setBookmarked] = useState(false);
 
   const articleRef = useRef<HTMLDivElement>(null);
   const toolbarRef = useRef<HTMLDivElement>(null);
@@ -109,8 +111,46 @@ export function ReaderPage() {
 
   const tocPath = bundle && activeUnit ? tocPathForUnit(bundle.toc, activeUnit.id) : [];
   const activeLabel = unitLabel(activeUnit, tocPath);
+  const currentBookmarkId = bookmarkId(bookId, activeUnit?.id, activeFragment ?? undefined);
 
   const tracker = useReadingTracker(bookId, bundleState.status === 'ready' && Boolean(activeUnit));
+
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      if (!activeUnit) { if (!cancelled) setBookmarked(false); return; }
+      try {
+        const b = await getBookmark(bookmarkId(bookId, activeUnit.id, activeFragment ?? undefined));
+        if (!cancelled) setBookmarked(Boolean(b));
+      } catch { if (!cancelled) setBookmarked(false); }
+    })();
+    return () => { cancelled = true; };
+  }, [bookId, activeUnit?.id, activeFragment]);
+
+  const toggleBookmark = async () => {
+    if (!activeUnit || !bundle) return;
+    const id = bookmarkId(bookId, activeUnit.id, activeFragment ?? undefined);
+    const existing = await getBookmark(id);
+    if (existing) {
+      await removeBookmark(id);
+      setBookmarked(false);
+      return;
+    }
+    const entry: Bookmark = {
+      id,
+      bookId,
+      bookTitle: bundle.metadata.title,
+      chapterTitle: tocPath.length > 0 ? tocPath.map((n) => n.label).join(' › ') : undefined,
+      unitId: activeUnit.id,
+      unitLabel: activeLabel ?? undefined,
+      fragment: activeFragment ?? undefined,
+      href: unitHref(bookId, activeUnit.id, activeFragment ?? undefined),
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+    await putBookmark(entry);
+    setBookmarked(true);
+  };
 
   /* ------------------------- load local bundle + position ------------------------- */
 
@@ -411,6 +451,16 @@ export function ReaderPage() {
               {bundle.metadata.title}
             </p>
             <div className="reader-toolbar__group reader-toolbar__group--right">
+              <button
+                type="button"
+                className={bookmarked ? 'reader-tool reader-tool--icon is-active' : 'reader-tool reader-tool--icon'}
+                aria-label={bookmarked ? 'புக்மார்க் நீக்கு' : 'புக்மார்க் சேர்'}
+                title={bookmarked ? 'புக்மார்க் நீக்கு' : 'புக்மார்க் சேர்'}
+                aria-pressed={bookmarked}
+                onClick={() => void toggleBookmark()}
+              >
+                <span aria-hidden="true" style={{ fontSize: '1.1rem', lineHeight: 1 }}>{bookmarked ? '★' : '☆'}</span>
+              </button>
               <button
                 type="button"
                 className="reader-tool reader-tool--icon"

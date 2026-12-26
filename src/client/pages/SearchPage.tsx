@@ -6,6 +6,7 @@ import { SearchForm } from '../components/SearchForm';
 import { EmptyState, LoadingState, Notice } from '../components/States';
 import { searchApi } from '../lib/api';
 import { searchLocal } from '../lib/offlineSearch';
+import { formatSbVolumeTitle } from '../lib/catalogue';
 
 function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -174,7 +175,7 @@ export function SearchPage() {
                 return (
                   <li key={`${result.bookId}-${result.sectionId}-${index}`} className="search-result">
                     <p className="search-result__book">
-                      <Link to={`/books/${encodeURIComponent(result.bookId)}`}>{result.bookTitle}</Link>
+                      <Link to={`/books/${encodeURIComponent(result.bookId)}`}>{formatSbVolumeTitle(result.bookTitle, result.bookId)}</Link>
                     </p>
                     <h2 className="search-result__title">
                       <Link to={target} className="toc-link toc-link--top">

@@ -840,3 +840,10 @@ input[type='file']::file-selector-button:hover {
     transform: translateX(20px);
   }
 }
+
+/* Krishna Book TOC: flat list only (no arrows/markers/indentation) */
+.toc--flat .toc-toggle { display: none !important; }
+.toc--flat .toc-row { gap: 0; }
+.toc--flat .toc-item { list-style: none; }
+.toc--flat .toc-list { padding-left: 0; margin: 0; }
+.toc--flat .toc-link, .toc--flat .toc-text { padding-left: 0; }

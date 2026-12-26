@@ -1,6 +1,7 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
 import type {
   AppSettings,
+  Bookmark,
   CatalogueCache,
   DailyAggregate,
   LocalBookMeta,
@@ -26,6 +27,7 @@ interface VedabaseDBSchema extends DBSchema {
   daily: { key: string; value: DailyAggregate };
   reminders: { key: 'state'; value: ReminderState };
   meta: { key: 'sync'; value: SyncMeta };
+  bookmarks: { key: string; value: Bookmark };
 }
 
 export type VedabaseDB = IDBPDatabase<VedabaseDBSchema>;
@@ -34,7 +36,7 @@ let dbPromise: Promise<VedabaseDB> | null = null;
 
 export function getDb(): Promise<VedabaseDB> {
   if (!dbPromise) {
-    dbPromise = openDB<VedabaseDBSchema>('vedabase-tamil', 1, {
+    dbPromise = openDB<VedabaseDBSchema>('vedabase-tamil', 2, {
       upgrade(db) {
         if (!db.objectStoreNames.contains('settings')) db.createObjectStore('settings');
         if (!db.objectStoreNames.contains('catalogue')) db.createObjectStore('catalogue');
@@ -46,6 +48,7 @@ export function getDb(): Promise<VedabaseDB> {
         if (!db.objectStoreNames.contains('daily')) db.createObjectStore('daily');
         if (!db.objectStoreNames.contains('reminders')) db.createObjectStore('reminders');
         if (!db.objectStoreNames.contains('meta')) db.createObjectStore('meta');
+        if (!db.objectStoreNames.contains('bookmarks')) db.createObjectStore('bookmarks');
       },
     });
   }

@@ -4,11 +4,11 @@ const NAV_ITEMS: Array<{ to: string; label: string }> = [
   { to: '/library', label: 'Library' },
   { to: '/search', label: 'Search' },
   { to: '/support', label: 'Support Us' },
-  { to: '/tools', label: 'Tools' },
+  { to: '/bookmarks', label: 'Bookmarks' },
   { to: '/contact', label: 'Contact' },
 ];
 
-/** Gold navigation bar with the five primary links (Library, Search, Support Us, Tools, Contact). */
+/** Gold navigation bar with the primary links (Library, Search, Support Us, Bookmarks, Contact). */
 export function NavBar() {
   return (
     <nav className="site-nav" aria-label="முதன்மை வழிசெலுத்தல்">

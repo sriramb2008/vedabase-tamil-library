@@ -329,10 +329,14 @@ export function createAdminRouter(service: LibraryService, db: Db, config: AppCo
     res.json({ book });
   });
 
-  router.delete('/books/:bookId', requireAdmin, csrf, (req, res) => {
-    // Soft delete: hides from catalogue, retains every stored master copy.
-    const book = service.deleteFromCatalogue(String(req.params.bookId), `admin:${req.admin!.username}`);
-    res.json({ book });
+  router.delete('/books/:bookId', requireAdmin, csrf, (_req, res) => {
+    // Permanent/soft deletion is disabled in the normal website workflow to protect scripture data.
+    res.status(403).json({
+      error: {
+        code: 'delete_disabled',
+        message: 'Book deletion is disabled to protect the library. Use Unpublish to hide a book from the public catalogue.',
+      },
+    });
   });
 
   router.put(

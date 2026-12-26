@@ -14,7 +14,6 @@ import { Notice } from '../components/States';
 import {
   ApiError,
   adminAudit,
-  adminDeleteBook,
   adminListBooks,
   adminLogin,
   adminLogout,
@@ -72,7 +71,6 @@ function AdminBookCard({ book, csrf, onChanged, onAuthLost }: AdminBookCardProps
   const { showToast } = useToast();
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [confirmDelete, setConfirmDelete] = useState(false);
   const [editing, setEditing] = useState(false);
   const [form, setForm] = useState({
     title: book.currentVersion?.title ?? '',
@@ -136,13 +134,6 @@ function AdminBookCard({ book, csrf, onChanged, onAuthLost }: AdminBookCardProps
       return `“${book.currentVersion?.title ?? book.bookId}” வெளியிடப்படவில்லை (பட்டியலிலிருந்து மறைக்கப்பட்டது).`;
     });
 
-  const handleDelete = () =>
-    void run('delete', async () => {
-      await adminDeleteBook(book.bookId, csrf);
-      setConfirmDelete(false);
-      return 'நூல் soft delete செய்யப்பட்டது — மூல நகல்கள் அழிக்கப்படவில்லை.';
-    });
-
   const handleSaveMetadata = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     void run('patch', async () => {
@@ -200,7 +191,6 @@ function AdminBookCard({ book, csrf, onChanged, onAuthLost }: AdminBookCardProps
   const warnings = version?.warnings ?? [];
   const canPublish = book.status === 'draft' || book.status === 'unpublished';
   const canUnpublish = book.status === 'published';
-  const canDelete = book.status !== 'deleted';
 
   return (
     <li className={`admin-book admin-book--${book.status}`}>
@@ -227,23 +217,6 @@ function AdminBookCard({ book, csrf, onChanged, onAuthLost }: AdminBookCardProps
             <button type="button" className="btn btn--ghost btn--small" onClick={handleUnpublish} disabled={busy !== null}>
               {busy === 'unpublish' ? 'மறைக்கிறது…' : 'வெளியீட்டை நிறுத்து'}
             </button>
-          ) : null}
-          {canDelete ? (
-            confirmDelete ? (
-              <span className="confirm-inline confirm-inline--small" role="group" aria-label="நீக்குதலை உறுதிப்படுத்து">
-                <span>soft delete செய்யவா?</span>
-                <button type="button" className="btn btn--danger btn--small" onClick={handleDelete} disabled={busy !== null}>
-                  ஆம், நீக்கு
-                </button>
-                <button type="button" className="btn btn--quiet btn--small" onClick={() => setConfirmDelete(false)}>
-                  ரத்து
-                </button>
-              </span>
-            ) : (
-              <button type="button" className="btn btn--quiet btn--small" onClick={() => setConfirmDelete(true)} disabled={busy !== null}>
-                நீக்கு
-              </button>
-            )
           ) : null}
         </div>
       </div>

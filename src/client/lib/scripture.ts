@@ -44,11 +44,18 @@ export function decorateScriptureHtml(html: string): string {
   const blocks = Array.from(root.querySelectorAll('h1, h2, h3, h4, h5, h6, p'));
   let inPurport = false;
   let inTranslation = false;
+  let afterSynonyms = false;
+  const looksLikeSynonyms = (t: string) => {
+    const dashes = (t.match(/[—–]/g) || []).length;
+    const semis = (t.match(/[;；]/g) || []).length;
+    return dashes >= 3 && semis >= 2;
+  };
   for (const el of blocks) {
     const tag = el.tagName;
     if (tag !== 'P') {
       inPurport = false;
       inTranslation = false;
+      afterSynonyms = false;
       continue;
     }
     const text = (el.textContent ?? '').replace(/\s+/g, ' ').trim();
@@ -58,22 +65,54 @@ export function decorateScriptureHtml(html: string): string {
       el.classList.add('vb-verse-ref');
       inPurport = false;
       inTranslation = false;
+      afterSynonyms = false;
       continue;
     }
 
     if (LABEL_RE.test(text)) {
       const isPurport = /^(பொருளுரை|Purport)/i.test(text);
       const isTranslation = /^(மொழிபெயர்ப்பு|Translation)/i.test(text);
-      el.classList.add('vb-label', isPurport ? 'vb-label--purport' : 'vb-label--translation');
-      inPurport = isPurport;
+      const isSynonyms = /^(பொருள்சொல்|Synonyms?)/i.test(text);
+      if (isPurport) {
+        const h = parsed.createElement('h3');
+        h.className = el.className;
+        h.classList.add('vb-label', 'vb-label--purport', 'vb-purport-heading');
+        h.textContent = text;
+        el.replaceWith(h);
+        inPurport = true;
+        inTranslation = false;
+        afterSynonyms = false;
+        continue;
+      }
+      el.classList.add('vb-label', isSynonyms ? 'vb-label--synonyms' : 'vb-label--translation');
+      inPurport = false;
       inTranslation = isTranslation;
+      afterSynonyms = isSynonyms;
       continue;
     }
 
     if (/^(பொருளுரை|Purport)\s*[:：]/i.test(text)) {
-      el.classList.add('vb-purport', 'vb-purport--first');
+      const rawMatch = (el.innerHTML || '').match(/^(\s*)((?:பொருளுரை|Purport)\s*[:：])\s*/i);
+      if (rawMatch) {
+        const label = rawMatch[2].trim();
+        const rest = (el.innerHTML || '').slice(rawMatch[0].length).trim();
+        const h = parsed.createElement('h3');
+        h.className = el.className;
+        h.classList.add('vb-label', 'vb-label--purport', 'vb-purport-heading');
+        h.textContent = label;
+        if (rest) {
+          el.innerHTML = rest;
+          el.classList.add('vb-purport', 'vb-purport--first');
+          el.parentNode?.insertBefore(h, el);
+        } else {
+          el.replaceWith(h);
+        }
+      } else {
+        el.classList.add('vb-purport', 'vb-purport--first');
+      }
       inPurport = true;
       inTranslation = false;
+      afterSynonyms = false;
       continue;
     }
 
@@ -81,11 +120,35 @@ export function decorateScriptureHtml(html: string): string {
       el.classList.add('vb-label--translation', 'vb-translation');
       inPurport = false;
       inTranslation = true;
+      afterSynonyms = false;
       continue;
     }
 
-    if (inPurport) el.classList.add('vb-purport');
-    else if (inTranslation) el.classList.add('vb-translation');
+    if (inPurport) { el.classList.add('vb-purport'); continue; }
+    if (inTranslation) { el.classList.add('vb-translation'); continue; }
+
+    // Bhagavad-gita style: word-by-word meanings paragraph followed by a translation paragraph
+    // (no explicit "மொழிபெயர்ப்பு" label). Detect synonyms block, then mark next paragraph as translation.
+    if (looksLikeSynonyms(text)) {
+      el.classList.add('vb-synonyms');
+      inPurport = false;
+      inTranslation = false;
+      afterSynonyms = true;
+      continue;
+    }
+
+    if (afterSynonyms && !el.closest('.vb-translit')) {
+      // Insert the same translation heading used by Śrīmad-Bhāgavatam.
+      const h = parsed.createElement('p');
+      h.className = 'vb-label vb-label--translation';
+      h.textContent = 'மொழிபெயர்ப்பு';
+      el.parentNode?.insertBefore(h, el);
+      el.classList.add('vb-translation');
+      inPurport = false;
+      inTranslation = true;
+      afterSynonyms = false;
+      continue;
+    }
   }
 
   // Blocks centred only through an inline style keep their source alignment.

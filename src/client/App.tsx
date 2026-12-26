@@ -15,7 +15,7 @@ import { SearchPage } from './pages/SearchPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { StatsPage } from './pages/StatsPage';
 import { SupportPage } from './pages/SupportPage';
-import { ToolsPage } from './pages/ToolsPage';
+import { BookmarksPage } from './pages/BookmarksPage';
 import { LibraryProvider } from './state/LibraryContext';
 import { ReadingDataProvider } from './state/ReadingDataContext';
 import { ReminderRunner } from './state/ReminderRunner';
@@ -65,7 +65,8 @@ function AppRoutes() {
           <Route path="settings" element={<SettingsPage />} />
           <Route path="admin" element={<AdminPage />} />
           <Route path="admin/preview/:bookId" element={<AdminPreviewPage />} />
-          <Route path="tools" element={<ToolsPage />} />
+          <Route path="bookmarks" element={<BookmarksPage />} />
+          <Route path="tools" element={<BookmarksPage />} />
           <Route path="support" element={<SupportPage />} />
           <Route path="contact" element={<ContactPage />} />
           <Route path="*" element={<NotFoundPage />} />

@@ -1,0 +1,156 @@
+﻿/* Motion: subtle, smooth, and respectful of reduced-motion. */
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+
+/* Page transition */
+.page-transition {
+  animation: pageFade 220ms ease-out;
+}
+@keyframes pageFade {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Scroll reveal - hidden only when JS has activated reveal mode. */
+.reveal-ready .reveal-on-scroll {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 420ms ease, transform 420ms ease;
+  will-change: opacity, transform;
+}
+.reveal-ready .reveal-on-scroll.is-revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Hero scroll arrow */
+.hero-scroll {
+  margin-top: 1.25rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0.35rem 0;
+}
+.hero-scroll__arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--line, rgba(122,85,40,0.25));
+  background: rgba(255,248,235,0.55);
+  transition: transform 220ms ease, box-shadow 220ms ease, background-color 220ms ease;
+  animation: arrowBob 1.8s ease-in-out infinite;
+}
+.hero-scroll:hover .hero-scroll__arrow,
+.hero-scroll:focus-visible .hero-scroll__arrow {
+  transform: translateY(3px);
+  box-shadow: 0 6px 16px rgba(84, 52, 18, 0.12);
+}
+@keyframes arrowBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(5px); }
+}
+
+/* Book cards */
+.book-tile {
+  display: block;
+  transition: transform 220ms ease, filter 220ms ease;
+  border-radius: 6px;
+}
+.book-tile:hover,
+.book-tile:focus-visible {
+  transform: translateY(-6px);
+}
+.book-tile:active {
+  transform: translateY(-2px) scale(0.99);
+}
+.book-cover {
+  transition: transform 260ms ease, box-shadow 260ms ease;
+  will-change: transform;
+}
+.book-tile:hover .book-cover,
+.book-tile:focus-visible .book-cover {
+  transform: scale(1.02);
+  box-shadow: 0 14px 28px rgba(58, 36, 14, 0.18);
+}
+.book-tile:active .book-cover {
+  box-shadow: 0 8px 16px rgba(58, 36, 14, 0.14);
+}
+
+/* Buttons */
+.btn, .home-view-all, .nav-link, .lang-select, .site-header__utility-link {
+  transition: transform 180ms ease, box-shadow 180ms ease, background-color 180ms ease, color 180ms ease, border-color 180ms ease, opacity 180ms ease;
+}
+.btn:hover, .home-view-all:hover { transform: translateY(-1px); }
+.btn:active, .home-view-all:active { transform: translateY(0) scale(0.985); }
+.btn:focus-visible, .home-view-all:focus-visible, .book-tile:focus-visible, .hero-scroll:focus-visible {
+  outline: 2px solid var(--accent, #8a5a1f);
+  outline-offset: 3px;
+}
+
+/* Home view-all button */
+.home-library__cta {
+  margin-top: 2rem;
+  display: flex;
+  justify-content: center;
+}
+.home-view-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 220px;
+  justify-content: center;
+  padding: 0.9rem 1.5rem;
+  border-radius: 999px;
+  text-decoration: none;
+  font-weight: 700;
+  box-shadow: 0 6px 18px rgba(84, 52, 18, 0.10);
+}
+.home-view-all__arrow {
+  display: inline-block;
+  transition: transform 180ms ease;
+}
+.home-view-all:hover .home-view-all__arrow,
+.home-view-all:focus-visible .home-view-all__arrow {
+  transform: translateX(5px);
+}
+
+/* Nav/menu micro-interaction */
+.site-nav a, .nav-link {
+  position: relative;
+}
+
+/* Mobile nav (if collapses) / general menu smoothing */
+.mobile-nav, .site-nav__list {
+  transition: opacity 220ms ease, transform 220ms ease;
+}
+
+/* Touch devices: reduce hover-only motion */
+@media (hover: none) {
+  .book-tile:hover { transform: none; }
+  .book-tile:hover .book-cover { transform: none; box-shadow: none; }
+  .book-tile:active { transform: scale(0.99); }
+  .book-tile:active .book-cover { transform: scale(0.99); }
+}
+
+/* Scroll target offset below sticky header */
+#home-library-title { scroll-margin-top: 90px; }
+
+/* Prevent card hover clipping */
+.book-grid, .book-grid__item { overflow: visible; }
+
+/* Keep hero scroll visible on small screens */
+@media (max-width: 640px) {
+  .hero-scroll { margin-top: 1rem; }
+}

@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+﻿import { Link } from 'react-router-dom';
 import { BookGrid } from '../components/BookGrid';
 import { FirstRunPrompt } from '../components/FirstRunPrompt';
 import { EmptyState, LoadingState, Notice } from '../components/States';
@@ -46,19 +46,32 @@ export function LibraryPage() {
         </EmptyState>
       ) : (
         <div className="library-groups">
-          {groups.map((group) => (
-            <section key={group.key} className="library-group" aria-labelledby={`cat-${group.key}`}>
-              <div className="library-group__head">
-                <h2 id={`cat-${group.key}`} className="section-title">
-                  <Link to={`/category/${group.key}`} className="section-title__link">
-                    {group.label}
-                  </Link>
-                </h2>
-                <span className="library-group__count">{group.collections.length + group.books.length} நூல்கள்</span>
-              </div>
-              <BookGrid books={group.books} collections={group.collections} />
-            </section>
-          ))}
+          {groups.map((group) => {
+            // Library-only: show Srimad Bhagavatam as individual volumes (not one collection card).
+            const expandedBooks = [...group.books];
+            const visibleCollections = [];
+            for (const collection of group.collections) {
+              if (collection.collectionId === 'srimad-bhagavatam') {
+                expandedBooks.push(...collection.volumes);
+              } else {
+                visibleCollections.push(collection);
+              }
+            }
+            const count = expandedBooks.length + visibleCollections.length;
+            return (
+              <section key={group.key} className="library-group" aria-labelledby={`cat-${group.key}`}>
+                <div className="library-group__head">
+                  <h2 id={`cat-${group.key}`} className="section-title">
+                    <Link to={`/category/${group.key}`} className="section-title__link">
+                      {group.label}
+                    </Link>
+                  </h2>
+                  <span className="library-group__count">{count} நூல்கள்</span>
+                </div>
+                <BookGrid books={expandedBooks} collections={visibleCollections} showAuthors={false} />
+              </section>
+            );
+          })}
         </div>
       )}
     </div>

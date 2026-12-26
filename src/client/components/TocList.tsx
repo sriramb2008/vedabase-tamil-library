@@ -3,6 +3,32 @@ import { Link } from 'react-router-dom';
 import type { TocNode } from '../../shared/types';
 import { readerHref } from '../lib/navigation';
 
+const REDUNDANT_CHAPTER_LABEL = /^(அத்தியாயம்|Chapter)s*[0-9௦-௯]+$/i;
+function normalizeKrishnaBookToc(nodes: TocNode[]): TocNode[] {
+  return nodes.map((node) => {
+    const children = normalizeKrishnaBookToc(node.children ?? []);
+    // Collapse a single redundant chapter-number child (அத்தியாயம் N) under the real Tamil title.
+    if (
+      children.length === 1 &&
+      !children[0].children?.length &&
+      REDUNDANT_CHAPTER_LABEL.test(children[0].label.trim()) &&
+      (node.sectionId || node.unitId)
+    ) {
+      return { ...node, children: [] };
+    }
+    // Collapse a single child that points to the same section and adds no distinct navigation.
+    if (
+      children.length === 1 &&
+      !children[0].children?.length &&
+      node.sectionId &&
+      children[0].sectionId === node.sectionId
+    ) {
+      return { ...node, children: [] };
+    }
+    return { ...node, children };
+  });
+}
+
 interface TocListProps {
   toc: TocNode[];
   bookId: string;
@@ -141,12 +167,14 @@ export function TocList({
   ariaLabel = 'உள்ளடக்க அட்டவணை',
   activeUnitId,
 }: TocListProps) {
-  if (toc.length === 0) {
+  const displayToc = bookId === 'sm-7' ? normalizeKrishnaBookToc(toc) : toc;
+  if (displayToc.length === 0) {
     return <p className="muted">இந்த நூலுக்கு உள்ளடக்க அட்டவணை எதுவும் மூல கோப்பில் இல்லை.</p>;
   }
+  const flat = bookId === 'sm-7';
   return (
-    <nav className="toc" aria-label={ariaLabel}>
-      <TocBranch nodes={toc} bookId={bookId} depth={0} onNavigate={onNavigate} activeUnitId={activeUnitId} />
+    <nav className={flat ? 'toc toc--flat' : 'toc'} aria-label={ariaLabel}>
+      <TocBranch nodes={displayToc} bookId={bookId} depth={0} onNavigate={onNavigate} activeUnitId={activeUnitId} />
     </nav>
   );
 }
