@@ -434,7 +434,6 @@ export function BookPage() {
                   // Number actual Krishna chapters in fallback too (skip intro/front matter before first chapter).
                   const chapterOffset = 3; // first 3 are intro/front matter in sm-7 topLevel
                   const n = isKrishna && index >= chapterOffset ? (index - chapterOffset + 1) : null;
-                  const display = n ? `${n}. ${label}` : label;
                   return (
                   <li key={`${label}-${index}`} className="toc-item">
                     <button
@@ -443,7 +442,7 @@ export function BookPage() {
                       onClick={() => void handlePickFallback(label)}
                       disabled={busyAction !== null}
                     >
-                      {display}
+                      {n ? (<><span className="chapter-number">{n}.</span><span className="chapter-title">{label}</span></>) : label}
                     </button>
                   </li>
                   );

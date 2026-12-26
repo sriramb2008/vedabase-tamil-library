@@ -1,24 +1,25 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import type { TocNode } from '../../shared/types';
 import { readerHref } from '../lib/navigation';
 
-const REDUNDANT_CHAPTER_LABEL = /^(அத்தியாயம்|Chapter)s*([0-9௦-௯]+)$/i;
+const REDUNDANT_CHAPTER_LABEL = /^(அத்தியாயம்|Chapter)\s*([0-9\u0BE6-\u0BEF]+)$/i;
 function parseChapterNum(label: string): number | null {
   const m = label.trim().match(REDUNDANT_CHAPTER_LABEL);
   if (!m) return null;
   const raw = m[2];
-  // ASCII digits
   if (/^[0-9]+$/.test(raw)) return parseInt(raw, 10);
-  // Tamil digits
   const tamil = '௦௧௨௩௪௫௬௭௮௯';
   let n = 0;
   for (const ch of raw) { const i = tamil.indexOf(ch); if (i < 0) return null; n = n * 10 + i; }
   return n;
 }
-function normalizeKrishnaBookToc(nodes: TocNode[]): TocNode[] {
+
+type DisplayTocNode = TocNode & { chapterNumber?: number; children?: DisplayTocNode[] };
+
+function normalizeKrishnaBookToc(nodes: TocNode[]): DisplayTocNode[] {
   let chapterSeq = 0;
-  const walk = (items: TocNode[]): TocNode[] => items.map((node) => {
+  const walk = (items: TocNode[]): DisplayTocNode[] => items.map((node) => {
     const children = walk(node.children ?? []);
     // Collapse a single redundant chapter-number child (அத்தியாயம் N) under the real Tamil title.
     if (
@@ -30,9 +31,8 @@ function normalizeKrishnaBookToc(nodes: TocNode[]): TocNode[] {
       const chapterNum = parseChapterNum(children[0].label);
       // Keep the first intro chapter (அத்தியாயம் 1 / அறிமுகம்) unnumbered; number actual chapters sequentially.
       const isIntroChapter = chapterNum === 1;
-      const displayNum = isIntroChapter ? null : ++chapterSeq;
-      const label = displayNum && !/^d+.s/.test(node.label.trim()) ? `${displayNum}. ${node.label.trim()}` : node.label;
-      return { ...node, label, children: [] };
+      const chapterNumber = isIntroChapter ? undefined : ++chapterSeq;
+      return { ...node, chapterNumber, label: node.label.trim(), children: [] };
     }
     // Collapse a single child that points to the same section and adds no distinct navigation.
     if (
@@ -48,6 +48,18 @@ function normalizeKrishnaBookToc(nodes: TocNode[]): TocNode[] {
   return walk(nodes);
 }
 
+function renderTocLabel(node: DisplayTocNode) {
+  if (typeof node.chapterNumber === 'number') {
+    return (
+      <>
+        <span className="chapter-number">{node.chapterNumber}.</span>
+        <span className="chapter-title">{node.label}</span>
+      </>
+    );
+  }
+  return node.label;
+}
+
 interface TocListProps {
   toc: TocNode[];
   bookId: string;
@@ -57,7 +69,7 @@ interface TocListProps {
   activeUnitId?: string | null;
 }
 
-function hasActiveDescendant(node: TocNode, activeUnitId?: string | null): boolean {
+function hasActiveDescendant(node: DisplayTocNode, activeUnitId?: string | null): boolean {
   if (!activeUnitId) return false;
   if (node.unitId === activeUnitId) return true;
   return node.children.some((c) => hasActiveDescendant(c, activeUnitId));
@@ -70,7 +82,7 @@ function TocBranch({
   onNavigate,
   activeUnitId,
 }: {
-  nodes: TocNode[];
+  nodes: DisplayTocNode[];
   bookId: string;
   depth: number;
   onNavigate?: () => void;
@@ -99,7 +111,7 @@ function TocItem({
   onNavigate,
   activeUnitId,
 }: {
-  node: TocNode;
+  node: DisplayTocNode;
   bookId: string;
   depth: number;
   onNavigate?: () => void;
@@ -134,10 +146,10 @@ function TocItem({
               onClick={onNavigate}
               aria-current={active ? 'page' : undefined}
             >
-              {node.label}
+              {renderTocLabel(node)}
             </Link>
           ) : (
-            <span className="toc-text toc-text--group">{node.label}</span>
+            <span className="toc-text toc-text--group">{renderTocLabel(node)}</span>
           )}
         </div>
         {open ? (
@@ -165,10 +177,10 @@ function TocItem({
           onClick={onNavigate}
           aria-current={active ? 'page' : undefined}
         >
-          {node.label}
+          {renderTocLabel(node)}
         </Link>
       ) : (
-        <span className="toc-text">{node.label}</span>
+        <span className="toc-text">{renderTocLabel(node)}</span>
       )}
     </li>
   );
@@ -186,7 +198,7 @@ export function TocList({
   ariaLabel = 'உள்ளடக்க அட்டவணை',
   activeUnitId,
 }: TocListProps) {
-  const displayToc = bookId === 'sm-7' ? normalizeKrishnaBookToc(toc) : toc;
+  const displayToc: DisplayTocNode[] = bookId === 'sm-7' ? normalizeKrishnaBookToc(toc) : (toc as DisplayTocNode[]);
   if (displayToc.length === 0) {
     return <p className="muted">இந்த நூலுக்கு உள்ளடக்க அட்டவணை எதுவும் மூல கோப்பில் இல்லை.</p>;
   }
