@@ -1,0 +1,788 @@
+/*
+ * Scripture reader: warm cream sheet, sticky toolbar, centred scripture reference and
+ * breadcrumbs, comfortable reading column, source-preserving scripture typography,
+ * previous/next pager and the TOC drawer.
+ */
+
+.reader-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--bg);
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+.reader-main {
+  flex: 1 0 auto;
+  min-width: 0;
+  background: var(--bg-content);
+  padding-bottom: calc(clamp(36px, 6vw, 72px) + env(safe-area-inset-bottom, 0px));
+}
+
+/* ------------------------------ toolbar ------------------------------ */
+
+.reader-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--header-bg);
+  color: var(--header-text);
+  border-bottom: 1px solid var(--border);
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.reader-toolbar__inner {
+  max-width: var(--header-max);
+  margin-inline: auto;
+  min-height: 54px;
+  padding: 5px clamp(6px, 1.6vw, 16px);
+  display: flex;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+.reader-toolbar__group {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 1px;
+}
+
+.reader-toolbar__group--right {
+  justify-content: flex-end;
+}
+
+.reader-toolbar__title {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: clamp(0.95rem, 1.6vw, 1.12rem);
+  font-weight: 600;
+  color: var(--header-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.reader-tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--header-text);
+  font-family: var(--font-ui);
+  font-size: 0.86rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.reader-tool:hover:not(:disabled) {
+  background: var(--hover-tint);
+  color: var(--header-text);
+}
+
+.reader-tool:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.reader-tool--icon {
+  padding: 6px;
+}
+
+.reader-tool__label {
+  display: inline;
+}
+
+.reader-font-glyph {
+  font-family: var(--font-scripture);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.reader-font-glyph--small {
+  font-size: 0.82rem;
+}
+
+.reader-font-glyph--large {
+  font-size: 1.2rem;
+}
+
+.reader-toolbar__status {
+  max-width: var(--reader-max-width);
+  margin-inline: auto;
+  padding: 0 clamp(12px, 2vw, 20px);
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--header-text-soft);
+}
+
+.reader-toolbar__status:empty {
+  display: none;
+}
+
+.reading-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: 5px;
+}
+
+.reading-indicator__dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex: 0 0 auto;
+}
+
+.reading-indicator--muted {
+  color: var(--header-text-soft);
+}
+
+@media (max-width: 660px) {
+  .reader-toolbar .reader-tool__label {
+    display: none;
+  }
+
+  .reader-toolbar__title {
+    text-align: left;
+    padding-inline: 2px;
+  }
+}
+
+/* ------------------------------ reading sheet ------------------------------ */
+
+.reader-sheet {
+  width: 100%;
+  max-width: calc(var(--reader-max-width) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding: clamp(22px, 4vw, 40px) var(--gutter) 0;
+}
+
+.reader-ref {
+  margin: 0 auto clamp(22px, 3.4vw, 34px);
+  padding-bottom: clamp(12px, 2vw, 20px);
+  border-bottom: 1px solid var(--border);
+  text-align: center;
+}
+
+.reader-ref__eyebrow {
+  margin: 0 0 4px;
+  font-family: var(--font-ui);
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: var(--text-soft);
+}
+
+.reader-ref__book {
+  margin: 0 0 4px;
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 3vw, 2rem);
+  font-weight: 700;
+  line-height: 1.22;
+  color: var(--scripture-heading);
+  overflow-wrap: anywhere;
+}
+
+.reader-crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 6px;
+  margin: 0 0 4px;
+  font-family: var(--font-ui);
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--text-soft);
+}
+
+.reader-crumbs__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.reader-crumbs__sep {
+  color: var(--border-strong);
+  user-select: none;
+}
+
+.reader-crumbs__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 2px 1px;
+  color: var(--link);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.reader-crumbs__link:hover {
+  color: var(--link-hover);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.reader-crumbs__current {
+  padding: 10px 0;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.reader-crumbs__current--active {
+  font-weight: 700;
+  color: var(--heading);
+}
+
+.reader-ref__position {
+  margin: 2px 0 0;
+  font-family: var(--font-ui);
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--text-soft);
+}
+
+/* ------------------------------ scripture typography ------------------------------ */
+
+.reader-article {
+  min-width: 0;
+}
+
+.scripture-body {
+  font-family: var(--font-reader);
+  font-size: var(--reader-font-size);
+  line-height: var(--reader-line-height);
+  color: var(--text);
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+@media (max-width: 640px) {
+  .scripture-body {
+    font-size: max(16px, calc(var(--reader-font-size) - 1px));
+  }
+}
+
+.scripture-body * {
+  max-width: 100%;
+}
+
+.scripture-body h1,
+.scripture-body h2,
+.scripture-body h3,
+.scripture-body h4,
+.scripture-body h5,
+.scripture-body h6 {
+  font-family: var(--font-reader);
+  color: var(--scripture-heading);
+  font-weight: 400;
+  line-height: 1.35;
+  margin: 1.2em 0 0.6em;
+  overflow-wrap: anywhere;
+}
+
+.scripture-body h1 {
+  font-size: 1.56em; /* ~28px at 18px */
+  text-align: center;
+  font-style: italic;
+  margin-top: 0.2em;
+}
+
+.scripture-body h2 {
+  font-size: 1.2em; /* ~21-22px at 18px */
+  text-align: center;
+  font-style: italic;
+}
+
+.scripture-body h3 {
+  font-size: 1.17em; /* ~21px at 18px */
+  font-weight: 700;
+  text-align: center;
+}
+
+.scripture-body h4,
+.scripture-body h5,
+.scripture-body h6 {
+  font-size: 1.05em;
+  font-weight: 700;
+  text-align: center;
+}
+
+.scripture-body p {
+  margin: 0 0 12px;
+  line-height: var(--reader-line-height);
+  text-align: justify;
+  text-justify: inter-word;
+}
+
+.scripture-body p:last-child {
+  margin-bottom: 0;
+}
+
+.scripture-body strong,
+.scripture-body b {
+  font-weight: 700;
+  color: var(--scripture-heading);
+}
+
+.scripture-body sub,
+.scripture-body sup {
+  font-size: 0.66em;
+  line-height: 0;
+}
+
+/* Standalone verse/text labels from the source (e.g. "பதம் 6", "ஸ்லோகம் 7"). */
+.scripture-body p.vb-verse-ref {
+  margin: 1.9em 0 0.55em;
+  text-align: center;
+  font-family: var(--font-reader);
+  font-size: 0.92em;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.5;
+  color: var(--link);
+}
+
+/* Transliteration / original verse blocks marked in the source XHTML. */
+.scripture-body .vb-translit,
+.scripture-body div.text-center.line-spacening,
+.scripture-body div.text-center.line-spacing,
+.scripture-body .vb-center {
+  margin: 0.15em 0 1.05em;
+  text-align: center;
+  font-family: var(--font-latin);
+  font-size: 1.06em;
+  font-style: italic;
+  font-weight: 700;
+  line-height: 1.95;
+  color: var(--scripture-heading);
+  overflow-wrap: anywhere;
+}
+
+/* Source labels such as "மொழிபெயர்ப்பு" / "பொருளுரை" when they stand as their own paragraph. */
+.scripture-body p.vb-label {
+  margin: 1.6em 0 0.45em;
+  text-align: center;
+  font-family: var(--font-reader);
+  font-size: 1em;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.6;
+  color: var(--link);
+}
+
+.scripture-body p.vb-label--purport {
+  font-size: 1.1em;
+  margin-top: 1.8em;
+}
+
+/* Translation paragraphs (after "மொழிபெயர்ப்பு" / "Translation" label). */
+.scripture-body p.vb-translation {
+  font-weight: 700;
+  color: var(--scripture-heading);
+}
+
+/* Purport paragraphs recognised from the source's own "பொருளுரை" / "Purport" label. */
+.scripture-body p.vb-purport {
+  margin-bottom: 0.85em;
+  padding-left: 0.85em;
+  border-left: 2px solid var(--border-strong);
+  font-size: 0.97em;
+}
+
+.scripture-body p.vb-purport--first {
+  margin-top: 0.4em;
+}
+
+.scripture-body a {
+  color: var(--link);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+
+.scripture-body a:hover {
+  color: var(--link-hover);
+}
+
+.scripture-body .vb-external-link::after {
+  content: ' \2197';
+  font-size: 0.78em;
+  text-decoration: none;
+}
+
+.scripture-body img {
+  display: block;
+  height: auto;
+  margin: 1em auto;
+  border-radius: 2px;
+}
+
+.scripture-body blockquote {
+  margin: 1.2em 0;
+  padding: 0 0 0 1em;
+  border-left: 3px solid var(--border-strong);
+  font-style: italic;
+}
+
+.scripture-body hr {
+  width: 55%;
+  margin: 1.7em auto;
+  border: 0;
+  border-top: 1px solid var(--border-strong);
+}
+
+.scripture-body ul,
+.scripture-body ol {
+  margin: 0 0 1.05em;
+  padding-left: 1.4em;
+}
+
+.scripture-body li {
+  margin-bottom: 0.35em;
+}
+
+.scripture-body table {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  margin: 1em 0;
+  border-collapse: collapse;
+  overflow-x: auto;
+  font-family: var(--font-ui);
+  font-size: 0.86em;
+  line-height: 1.6;
+}
+
+.scripture-body th,
+.scripture-body td {
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.scripture-body th {
+  background: var(--surface-raised);
+  color: var(--heading);
+  font-weight: 600;
+}
+
+.scripture-body figure {
+  margin: 1.2em 0;
+}
+
+.scripture-body figcaption {
+  margin-top: 6px;
+  font-family: var(--font-ui);
+  font-size: 0.82em;
+  color: var(--text-soft);
+  text-align: center;
+}
+
+.scripture-body .wrapper_content {
+  margin: 0;
+}
+
+.scripture-body .wrapper_content + .wrapper_content {
+  margin-top: 1.5em;
+}
+
+/* ------------------------------ pager ------------------------------ */
+
+.reader-pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 10px;
+  margin: clamp(28px, 4vw, 44px) 0 0;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
+
+.reader-pager__btn {
+  flex: 1 1 150px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 48px;
+  padding: 8px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+.reader-pager__btn:hover:not(:disabled) {
+  background: var(--hover-tint);
+  color: var(--heading);
+}
+
+.reader-pager__btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.reader-pager__btn--center {
+  flex: 0 1 auto;
+  background: var(--nav-bg);
+  border-color: var(--nav-border);
+  color: var(--nav-text-strong);
+}
+
+.reader-pager__btn--center:hover:not(:disabled) {
+  background: var(--nav-bg);
+  color: var(--nav-text-strong);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 520px) {
+  .reader-pager {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .reader-pager__btn {
+    min-width: 0;
+    padding-inline: 8px;
+    font-size: 0.84rem;
+  }
+
+  .reader-pager__btn--center {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  .reader-pager__btn:first-child {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .reader-pager__btn:last-child {
+    grid-column: 2;
+    grid-row: 2;
+  }
+}
+
+/* ------------------------------ TOC drawer ------------------------------ */
+
+.reader-drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.reader-drawer__overlay {
+  position: absolute;
+  inset: 0;
+  background: rgb(0 0 0 / 52%);
+}
+
+.reader-drawer__panel {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  width: min(440px, 100vw);
+  height: 100%;
+  max-height: 100dvh;
+  background: var(--bg);
+  color: var(--text);
+  border-left: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-float);
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+.reader-drawer__head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px 12px 18px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.reader-drawer__eyebrow {
+  margin: 0 0 2px;
+  font-family: var(--font-ui);
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--text-soft);
+}
+
+.reader-drawer__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.22rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--heading);
+  overflow-wrap: anywhere;
+}
+
+.reader-drawer__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 8px 18px 28px;
+}
+
+.reader-drawer .toc-link {
+  font-size: 1.04rem;
+}
+
+.reader-drawer .toc-link--top {
+  font-size: 1.1rem;
+}
+
+.reader-drawer .toc-list--nested .toc-link {
+  font-size: 0.98rem;
+}
+
+.reader-drawer .toc-list--nested .toc-list--nested .toc-link {
+  font-size: 0.93rem;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.icon-btn:hover {
+  background: var(--hover-tint);
+  color: var(--heading);
+}
+
+/* ------------------------------ reader empty / loading ------------------------------ */
+
+.reader-page--empty .reader-empty {
+  flex: 1 0 auto;
+  background: var(--bg-content);
+  padding: clamp(30px, 6vw, 64px) 0 calc(clamp(40px, 7vw, 80px) + env(safe-area-inset-bottom, 0px));
+}
+
+.reader-empty__inner {
+  width: 100%;
+  max-width: 640px;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.reader-empty__inner > .breadcrumb {
+  margin-bottom: 12px;
+  color: var(--link);
+  text-decoration: none;
+  min-height: 44px;
+  font-size: 0.94rem;
+}
+
+.reader-empty__inner > .breadcrumb:hover {
+  color: var(--link-hover);
+  text-decoration: underline;
+}
+
+.reader-empty__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 4vw, 2.35rem);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--heading);
+  overflow-wrap: anywhere;
+}
+
+.reader-empty__text {
+  margin: 0;
+  max-width: 56ch;
+  font-size: 1rem;
+  line-height: 1.85;
+  color: var(--text);
+}
+
+.reader-empty__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.reader-empty__meta {
+  margin: 4px 0 0;
+  font-size: 0.84rem;
+  line-height: 1.6;
+  color: var(--text-soft);
+}
+
+.reader-empty .notice {
+  width: 100%;
+  margin: 6px 0;
+}
+
+/* ------------------------------ responsive reading ------------------------------ */
+
+@media (max-width: 520px) {
+  .reader-sheet {
+    padding-top: 20px;
+  }
+
+  .reader-ref {
+    margin-bottom: 20px;
+  }
+
+  .scripture-body h1 {
+    font-size: 1.36em;
+  }
+
+  .scripture-body p.vb-purport {
+    padding-left: 0.7em;
+  }
+}

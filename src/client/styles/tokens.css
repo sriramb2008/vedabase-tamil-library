@@ -1,0 +1,198 @@
+/*
+ * Bhaktivedanta VedaBase — Tamil · design tokens
+ *
+ * The default (light) theme uses the warm cream / gold palette taken from the
+ * Bhaktivedanta VedaBase look. Dark mode is an optional warm-brown theme that the
+ * user opts into in Settings (never switched automatically from the OS).
+ */
+
+:root {
+  color-scheme: light;
+
+  /* Exact palette — light (default) */
+  --palette-bg: #F4D6A6;
+  --palette-content: #F6D9AA;
+  --palette-header: #F0C18C;
+  --palette-nav: #DDA45F;
+  --palette-text: #5A420B;
+  --palette-scripture-heading: #000000;
+  --palette-link: #B83222;
+  --palette-border: #E5BD8B;
+  --palette-search: #087F75;
+
+  /* Semantic surfaces */
+  --bg: var(--palette-bg);
+  --surface: var(--bg);
+  --bg-content: var(--palette-content);
+  --surface-sunken: #EFCD9A;
+  --surface-raised: #F9E1BC;
+
+  /* Header (gold) */
+  --header-bg: var(--palette-header);
+  --header-text: #3D2B06;
+  --header-text-soft: #5E4511;
+
+  /* Navigation bar (deeper gold) */
+  --nav-bg: var(--palette-nav);
+  --nav-text: #332404;
+  --nav-text-strong: #1E1503;
+  --nav-hover: rgba(51, 36, 4, 0.10);
+  --nav-border: #C98F4C;
+
+  /* Footer (same gold family as the nav bar) */
+  --footer-bg: var(--palette-nav);
+  --footer-text: #2E2003;
+  --footer-text-soft: #47340A;
+
+  /* Text */
+  --text: var(--palette-text);
+  --text-soft: #74581A;
+  --heading: #221805;
+  --scripture-heading: var(--palette-scripture-heading);
+
+  /* Links (deep red — chapter links, TOC, scripture references) */
+  --link: var(--palette-link);
+  --link-hover: #8F2418;
+
+  /* Borders */
+  --border: var(--palette-border);
+  --border-strong: #C99A5E;
+
+  /* Action colour (the teal search button) */
+  --accent: var(--palette-search);
+  --accent-strong: #066A62;
+  --accent-text: #0A665F;
+  --on-accent: #FFFFFF;
+  --focus: #087F75;
+  --hover-tint: rgba(90, 66, 11, 0.08);
+
+  /* Inputs */
+  --input-bg: #FFF8EA;
+  --input-border: #C99A5E;
+  --placeholder: #8A6C30;
+
+  /* Imagery */
+  --cover-fallback-bg: #F1D2A0;
+  --emblem-ring: #DDA45F;
+
+  /* States */
+  --mark-bg: #F0C46A;
+  --mark-text: #2A1D03;
+  --selection-bg: #E9BC79;
+  --selection-text: #2A1D03;
+  --warning: #9A5B12;
+  --warning-bg: #FAE3B8;
+  --danger: #A62B1C;
+  --danger-text: #8C2215;
+  --danger-bg: #F3D2C1;
+  --success: #3F6B2A;
+  --success-text: #2F5520;
+  --success-bg: #E6E2AE;
+  --toast-bg: #2F230D;
+  --toast-text: #FBF0DC;
+  --toast-border: #5A4520;
+
+  /* Shadows — subtle, never glassy */
+  --shadow-soft: 0 1px 2px rgba(90, 66, 11, 0.10), 0 6px 18px rgba(90, 66, 11, 0.10);
+  --shadow-float: 0 8px 26px rgba(30, 21, 3, 0.28);
+
+  /* Typography */
+  --font-display: 'Tiro Tamil', 'Noto Serif Tamil', 'EB Garamond', Georgia, 'Times New Roman', serif;
+  --font-scripture: 'Tiro Tamil', 'Noto Serif Tamil', 'EB Garamond', Georgia, 'Times New Roman', serif;
+  --font-scripture-sans: 'Noto Sans Tamil', 'EB Garamond', system-ui, sans-serif;
+  --font-ui: 'Noto Sans Tamil', 'Tiro Tamil', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-latin: 'EB Garamond', 'Tiro Tamil', 'Noto Serif Tamil', Georgia, 'Times New Roman', serif;
+  --font-reader: var(--font-scripture);
+  --font-mono: ui-monospace, 'Cascadia Mono', Consolas, 'Courier New', monospace;
+
+  /* Reader (also updated live by SettingsContext) */
+  --reader-font-size: 18px;
+  --reader-line-height: 1.65;
+  --reader-max-width: 760px;
+
+  /* Shape scale — restrained radii, minimal borders */
+  --radius-sm: 3px;
+  --radius: 4px;
+  --radius-lg: 6px;
+  --radius-pill: 999px;
+  --container-max: 1120px;
+  --header-max: 1200px;
+  --tap: 44px;
+
+  /* Responsive gutter honoring notches in landscape */
+  --gutter: clamp(16px, 4vw, 32px);
+}
+
+/*
+ * Optional dark theme — warm dark browns with cream text. Only applied when the user
+ * explicitly chooses dark in Settings (data-theme="dark" is set by SettingsContext /
+ * theme-boot.js from the saved preference, never from prefers-color-scheme).
+ */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg: #241A0A;
+  --surface: #2A1F0E;
+  --bg-content: #2A1F0E;
+  --surface-sunken: #1C1407;
+  --surface-raised: #352812;
+
+  --header-bg: #32240F;
+  --header-text: #F5E6CB;
+  --header-text-soft: #CDB68F;
+
+  --nav-bg: #3A2A12;
+  --nav-text: #EBD8B6;
+  --nav-text-strong: #FFF4DF;
+  --nav-hover: rgba(255, 240, 214, 0.08);
+  --nav-border: #4D3A1D;
+
+  --footer-bg: #1B1306;
+  --footer-text: #F2E2C4;
+  --footer-text-soft: #C5AE86;
+
+  --text: #EFE0C3;
+  --text-soft: #C3AC84;
+  --heading: #FFF3DC;
+  --scripture-heading: #FFF3DC;
+
+  --link: #F0906F;
+  --link-hover: #FFB196;
+
+  --border: #4A381C;
+  --border-strong: #6B5228;
+
+  --accent: #0E8B80;
+  --accent-strong: #0C766C;
+  --accent-text: #7AD9CE;
+  --on-accent: #FFFFFF;
+  --focus: #7AD9CE;
+  --hover-tint: rgba(255, 240, 214, 0.08);
+
+  --input-bg: #1E1608;
+  --input-border: #6B5228;
+  --placeholder: #9B8660;
+
+  --cover-fallback-bg: #33260F;
+  --emblem-ring: #6B5228;
+
+  --mark-bg: #6B4A1B;
+  --mark-text: #FFEFD2;
+  --selection-bg: #6B4A1B;
+  --selection-text: #FFEFD2;
+
+  --warning: #E0A657;
+  --warning-bg: #3A2A10;
+  --danger: #F08570;
+  --danger-text: #FF9B85;
+  --danger-bg: #3D1F17;
+  --success: #8FBF74;
+  --success-text: #A8D48E;
+  --success-bg: #23301A;
+  --toast-bg: #F3E3C6;
+  --toast-text: #2A1F0E;
+  --toast-border: #C9A66B;
+
+  --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.35), 0 6px 18px rgba(0, 0, 0, 0.35);
+  --shadow-float: 0 8px 26px rgba(0, 0, 0, 0.5);
+}
