@@ -424,9 +424,7 @@ export function ReaderPage() {
                     பதிவிறக்கங்கள்
                   </Link>
                 </div>
-                <p className="reader-empty__meta">
-                  ஆஃப்லைன் அளவு {manifest ? `${Math.max(1, Math.round(manifest.fileSize / 1024))} KB` : ''} · ஆதாரம்: மூல EPUB
-                </p>
+
               </>
             ) : (
               <>

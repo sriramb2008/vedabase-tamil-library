@@ -1,8 +1,7 @@
 import { Link, useParams } from 'react-router-dom';
 import { BookCover } from '../components/BookCover';
 import { EmptyState, LoadingState, Notice } from '../components/States';
-import { formatBytes } from '../../shared/format';
-import { formatNumber, truncateText } from '../lib/catalogue';
+import { truncateText } from '../lib/catalogue';
 import { formatSbVolumeTitle } from '../lib/catalogue';
 import { useLibrary } from '../state/LibraryContext';
 
@@ -79,7 +78,6 @@ export function CategoryPage() {
               {collection.author ? <p className="book-list__author">{collection.author}</p> : null}
               {collection.subtitle ? <p className="book-list__subtitle">{collection.subtitle}</p> : null}
               {collection.description ? <p className="book-list__desc">{truncateText(collection.description, 260)}</p> : null}
-              <p className="book-list__meta">{collection.volumeCount} தொகுதிகள் · அனைத்து காண்டங்களும் ஒரே இடத்தில்</p>
             </div>
           </li>
         ))}
@@ -99,10 +97,6 @@ export function CategoryPage() {
                 {book.author ? <p className="book-list__author">{book.author}</p> : null}
                 {book.subtitle ? <p className="book-list__subtitle">{book.subtitle}</p> : null}
                 {book.description ? <p className="book-list__desc">{truncateText(book.description, 260)}</p> : null}
-                <p className="book-list__meta">
-                  {book.stats.sectionCount} பகுதிகள் · {formatNumber(book.stats.charCount)} எழுத்துகள் · ஆஃப்லைன் {formatBytes(book.fileSize)}
-                  {local ? ` · ✓ பதிவிறக்கப்பட்டது (v${local.version})` : ''}
-                </p>
               </div>
             </li>
           );

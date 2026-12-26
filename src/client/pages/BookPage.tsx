@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import type { ReadingPosition, TocNode } from '../../shared/types';
-import { formatBytes, formatDateTime } from '../../shared/format';
+import { formatDateTime } from '../../shared/format';
 import { fetchTocApi } from '../lib/api';
-import { formatNumber, getCollection, truncateText } from '../lib/catalogue';
+import { getCollection, truncateText } from '../lib/catalogue';
 import { getDb } from '../lib/db';
 import { readerHref, unitHref } from '../lib/navigation';
 import { formatSbVolumeTitle } from '../lib/catalogue';
@@ -241,16 +241,7 @@ export function BookPage() {
             <h1 className="page-title">{collection.title}</h1>
             {collection.subtitle ? <p className="book-subtitle">{collection.subtitle}</p> : null}
             {collection.author ? <p className="book-author">{collection.author}</p> : null}
-            <dl className="book-facts">
-              <div className="book-facts__row">
-                <dt>தொகுதிகள்</dt>
-                <dd>{formatNumber(collection.volumeCount)}</dd>
-              </div>
-              <div className="book-facts__row">
-                <dt>மொழி</dt>
-                <dd>தமிழ்</dd>
-              </div>
-            </dl>
+
             {collection.description ? (
               <p className="book-description">{truncateText(collection.description, 900)}</p>
             ) : null}
@@ -279,10 +270,7 @@ export function BookPage() {
                       </Link>
                     </h3>
                     {volume.subtitle ? <p className="book-list__subtitle">{volume.subtitle}</p> : null}
-                    <p className="book-list__meta">
-                      {formatNumber(volume.stats.sectionCount)} பகுதிகள் · {formatNumber(volume.stats.charCount)} எழுத்துகள் · ஆஃப்லைன் {formatBytes(volume.fileSize)}
-                      {localVol ? ` · ✓ பதிவிறக்கப்பட்டது (v${localVol.version})` : ''}
-                    </p>
+
                   </div>
                 </li>
               );
@@ -314,21 +302,6 @@ export function BookPage() {
           <button type="button" className="btn btn--primary" onClick={() => navigate(`/read/${encodeURIComponent(bookId)}`)}>
             சேமித்த நகலை வாசிக்க
           </button>
-          {!confirmRemove ? (
-            <button type="button" className="btn btn--ghost" onClick={() => setConfirmRemove(true)}>
-              ஆஃப்லைனிலிருந்து நீக்கு
-            </button>
-          ) : (
-            <span className="book-actions__confirm" role="group" aria-label="நீக்குதலை உறுதிப்படுத்து">
-              <span>நிச்சயமா நீக்க வேண்டுமா?</span>
-              <button type="button" className="btn btn--danger" onClick={() => void handleRemove()} disabled={busyAction !== null}>
-                ஆம், நீக்கு
-              </button>
-              <button type="button" className="btn btn--quiet" onClick={() => setConfirmRemove(false)}>
-                ரத்து
-              </button>
-            </span>
-          )}
         </div>
       </div>
     );
@@ -410,36 +383,7 @@ export function BookPage() {
           <h1 className="page-title">{formatSbVolumeTitle(manifest.title, manifest.bookId)}</h1>
           {manifest.subtitle ? <p className="book-subtitle">{manifest.subtitle}</p> : null}
           {manifest.author ? <p className="book-author">{manifest.author}</p> : null}
-          <dl className="book-facts">
-            {manifest.translator ? (
-              <div className="book-facts__row">
-                <dt>மொழிபெயர்ப்பு</dt>
-                <dd>{manifest.translator}</dd>
-              </div>
-            ) : null}
-            {manifest.publisher ? (
-              <div className="book-facts__row">
-                <dt>வெளியீடு</dt>
-                <dd>{manifest.publisher}</dd>
-              </div>
-            ) : null}
-            <div className="book-facts__row">
-              <dt>மொழி</dt>
-              <dd>{manifest.language === 'ta' ? 'தமிழ்' : manifest.language}</dd>
-            </div>
-            <div className="book-facts__row">
-              <dt>பகுதிகள்</dt>
-              <dd>{formatNumber(manifest.stats.sectionCount)}</dd>
-            </div>
-            <div className="book-facts__row">
-              <dt>எழுத்துகள்</dt>
-              <dd>{formatNumber(manifest.stats.charCount)}</dd>
-            </div>
-            <div className="book-facts__row">
-              <dt>ஆஃப்லைன் அளவு</dt>
-              <dd>{formatBytes(manifest.fileSize)}</dd>
-            </div>
-          </dl>
+
 
           {manifest.description ? (
             <p className="book-description">{truncateText(manifest.description, 900)}</p>
@@ -457,50 +401,7 @@ export function BookPage() {
                     : 'வாசிக்கத் தொடங்கு'
                   : 'ஆன்லைனில் வாசிக்க'}
             </button>
-            {local ? (
-              <>
-                <button type="button" className="btn btn--ghost" onClick={() => void handleDownload()} disabled={busy}>
-                  {downloading || busyAction === 'download'
-                    ? 'பதிவிறக்குகிறது…'
-                    : isOutdated
-                      ? `புதிய பதிப்பைப் பதிவிறக்கு (v${manifest.version})`
-                      : 'மீண்டும் பதிவிறக்கு'}
-                </button>
-                {!confirmRemove ? (
-                  <button type="button" className="btn btn--quiet" onClick={() => setConfirmRemove(true)} disabled={busy}>
-                    ஆஃப்லைனிலிருந்து நீக்கு
-                  </button>
-                ) : (
-                  <span className="book-actions__confirm" role="group" aria-label="நீக்குதலை உறுதிப்படுத்து">
-                    <span>நிச்சயமா நீக்க வேண்டுமா?</span>
-                    <button type="button" className="btn btn--danger" onClick={() => void handleRemove()} disabled={busyAction !== null}>
-                      ஆம், நீக்கு
-                    </button>
-                    <button type="button" className="btn btn--quiet" onClick={() => setConfirmRemove(false)}>
-                      ரத்து
-                    </button>
-                  </span>
-                )}
-              </>
-            ) : (
-              <Link to="/downloads" className="btn btn--ghost">
-                பதிவிறக்கங்கள்
-              </Link>
-            )}
           </div>
-
-          <p className="book-local-status" role="status">
-            {local ? (
-              <>
-                ✓ ஆஃப்லைனில் சேமிக்கப்பட்டுள்ளது · பதிப்பு v{local.version} · {formatDateTime(local.downloadedAt)}
-                {isOutdated ? ` · புதிய பதிப்பு v${manifest.version} கிடைக்கிறது` : ''}
-              </>
-            ) : downloading ? (
-              'சரிபார்ப்புடன் பதிவிறக்குகிறது…'
-            ) : (
-              'ஆன்லைனில் உடனே வாசிக்கலாம். ஆஃப்லைனுக்காக விரும்பினால் பதிவிறக்கவும்.'
-            )}
-          </p>
           {savedLabel ? <p className="book-saved-position">கடைசியாக வாசித்த இடம்: {savedLabel}</p> : null}
         </div>
       </article>
@@ -510,11 +411,7 @@ export function BookPage() {
           <h2 id="book-toc-title" className="section-title">
             உள்ளடக்கம்
           </h2>
-          <p className="section-lead">
-            {manifest.tocSummary.totalEntries > 0
-              ? `மூல EPUB-இன் உள்ளடக்க அட்டவணைப்படி ${formatNumber(manifest.tocSummary.totalEntries)} குறிப்புகள்.`
-              : 'மூல EPUB-இன் உள்ளடக்க அட்டவணை.'}
-          </p>
+          <p className="section-lead">மூல EPUB-இன் உள்ளடக்க அட்டவணை.</p>
         </header>
 
         {tocLoading ? (
