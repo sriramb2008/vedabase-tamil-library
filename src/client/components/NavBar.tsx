@@ -1,6 +1,7 @@
 import { NavLink } from 'react-router-dom';
 
 const NAV_ITEMS: Array<{ to: string; label: string }> = [
+  { to: '/', label: 'Home' },
   { to: '/library', label: 'Library' },
   { to: '/search', label: 'Search' },
   { to: '/support', label: 'Support Us' },
@@ -8,7 +9,7 @@ const NAV_ITEMS: Array<{ to: string; label: string }> = [
   { to: '/contact', label: 'Contact' },
 ];
 
-/** Gold navigation bar with the primary links (Library, Search, Support Us, Bookmarks, Contact). */
+/** Gold navigation bar with the primary site links. */
 export function NavBar() {
   return (
     <nav className="site-nav" aria-label="முதன்மை வழிசெலுத்தல்">
@@ -17,6 +18,7 @@ export function NavBar() {
           <li key={item.to} className="site-nav__item">
             <NavLink
               to={item.to}
+              end={item.to === '/'}
               lang="en"
               className={({ isActive }) => `site-nav__link${isActive ? ' is-active' : ''}`}
             >
