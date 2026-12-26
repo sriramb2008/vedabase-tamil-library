@@ -65,7 +65,6 @@ export function Header() {
                   Continue with Google
                 </button>
                 <Link to="/bookmarks" className="account-menu__link" role="menuitem" onClick={() => setOpen(false)}>My Bookmarks</Link>
-                <Link to="/admin" className="account-menu__link" role="menuitem" onClick={() => setOpen(false)}>Admin</Link>
                 {message ? <p className="account-menu__message">{message}</p> : null}
               </div>
             ) : null}
