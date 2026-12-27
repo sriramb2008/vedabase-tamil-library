@@ -15,16 +15,32 @@ async function main() {
   await mkdir(path.join(out, 'books'), { recursive: true });
 
   const catalogue = lib.getCatalogue();
-  // Rewrite cover URLs to static paths so the exported site works without /api.
+  // Prefer cover files with real image extensions so static hosts serve image/* content types.
+  // Extensionless /cover files are still written for backwards compatibility.
+  const covers = new Map<string, { ext: string; data: Buffer }>();
+  for (const book of catalogue.books) {
+    const cover = await lib.getCover(book.bookId);
+    if (!cover) continue;
+    const ext = cover.mime === 'image/png' ? 'png' : cover.mime === 'image/webp' ? 'webp' : 'jpg';
+    covers.set(book.bookId, { ext, data: cover.data });
+  }
+  const staticCoverUrl = (bookId: string): string | null => {
+    const ext = covers.get(bookId)?.ext ?? 'jpg';
+    return `/static-api/books/${encodeURIComponent(bookId)}/cover.${ext}`;
+  };
   const staticCatalogue = {
     ...catalogue,
     collections: catalogue.collections.map((c) => ({
       ...c,
-      coverUrl: c.coverUrl ? `/static-api/books/${encodeURIComponent(c.volumes[0]?.bookId ?? c.collectionId)}/cover` : null,
+      coverUrl: c.coverUrl ? staticCoverUrl(c.volumes[0]?.bookId ?? c.collectionId) : null,
+      volumes: c.volumes.map((v) => ({
+        ...v,
+        coverUrl: v.coverUrl ? staticCoverUrl(v.bookId) : null,
+      })),
     })),
     books: catalogue.books.map((b) => ({
       ...b,
-      coverUrl: b.coverUrl ? `/static-api/books/${encodeURIComponent(b.bookId)}/cover` : null,
+      coverUrl: b.coverUrl ? staticCoverUrl(b.bookId) : null,
     })),
   };
   await writeFile(path.join(out, 'catalogue.json'), JSON.stringify(staticCatalogue), 'utf8');
@@ -38,10 +54,9 @@ async function main() {
     await writeFile(path.join(dir, 'content.json'), content.json, 'utf8');
     const toc = lib.getToc(book.bookId);
     if (toc) await writeFile(path.join(dir, 'toc.json'), JSON.stringify(toc), 'utf8');
-    const cover = await lib.getCover(book.bookId);
+    const cover = covers.get(book.bookId);
     if (cover) {
-      const ext = cover.mime === 'image/png' ? 'png' : cover.mime === 'image/webp' ? 'webp' : 'jpg';
-      await writeFile(path.join(dir, `cover.${ext}`), cover.data);
+      await writeFile(path.join(dir, `cover.${cover.ext}`), cover.data);
       await writeFile(path.join(dir, 'cover'), cover.data);
     }
     console.log(`exported ${book.bookId}`);
