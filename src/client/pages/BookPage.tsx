@@ -411,7 +411,6 @@ export function BookPage() {
           <h2 id="book-toc-title" className="section-title">
             உள்ளடக்கம்
           </h2>
-          <p className="section-lead">மூல EPUB-இன் உள்ளடக்க அட்டவணை.</p>
         </header>
 
         {tocLoading ? (
