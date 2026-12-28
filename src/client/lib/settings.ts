@@ -52,10 +52,16 @@ export function mergeSettings(raw: Partial<AppSettings> | null | undefined): App
     Array.isArray(src.readingSections) && src.readingSections.length > 0
       ? READING_SECTIONS.filter((k) => (src.readingSections as unknown[]).includes(k))
       : [...READING_SECTIONS];
-  const readingMode: AppSettings['readingMode'] = src.readingMode === 'advanced' ? 'advanced' : 'default';
+  // Old installations stored 'default' merely as the implicit initial value; upgrade them to
+  // Advanced View unless the reader explicitly chose Default View.
+  const requestedMode: AppSettings['readingMode'] = src.readingMode === 'default' ? 'default' : 'advanced';
+  const readingMode: AppSettings['readingMode'] =
+    requestedMode === 'default' && src.readingModeExplicit !== true ? 'advanced' : requestedMode;
+  const readingModeExplicit: boolean = src.readingModeExplicit === true;
   return {
     readingSections,
     readingMode,
+    readingModeExplicit,
     theme,
     fontSize,
     lineHeight,

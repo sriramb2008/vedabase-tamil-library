@@ -322,6 +322,8 @@ export interface AppSettings {
   readingSections: ReadingSection[];
   /** Default: one reading unit at a time. Advanced: full chapter continuously. */
   readingMode: ReadingMode;
+  /** True when the reader explicitly chose a mode (so old implicit defaults can upgrade safely). */
+  readingModeExplicit?: boolean;
 }
 
 export interface LocalBookMeta {

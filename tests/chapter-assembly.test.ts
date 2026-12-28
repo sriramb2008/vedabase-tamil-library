@@ -53,9 +53,10 @@ describe('Advanced View chapter assembly', () => {
     expect(proseChapters.every((c) => c.unitIds.length >= 1)).toBe(true);
   });
 
-  it('persists reading mode preference while defaulting to Default View', () => {
-    expect(mergeSettings({}).readingMode).toBe('default');
-    expect(mergeSettings({ readingMode: 'advanced' }).readingMode).toBe('advanced');
-    expect(mergeSettings({ readingMode: 'default' }).readingMode).toBe('default');
+  it('defaults to Advanced View and upgrades old implicit defaults safely', () => {
+    expect(mergeSettings({}).readingMode).toBe('advanced');
+    expect(mergeSettings({ readingMode: 'default' }).readingMode).toBe('advanced');
+    expect(mergeSettings({ readingMode: 'default', readingModeExplicit: true }).readingMode).toBe('default');
+    expect(mergeSettings({ readingMode: 'advanced', readingModeExplicit: true }).readingMode).toBe('advanced');
   });
 });

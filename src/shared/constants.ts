@@ -53,7 +53,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
   wifiOnlyAuto: true,
   firstRunPromptDone: false,
   readingSections: [...READING_SECTIONS],
-  readingMode: 'default' as const,
+  readingMode: 'advanced' as const,
+  readingModeExplicit: false,
 };
 
 export const TIMEZONE_OPTIONS = [

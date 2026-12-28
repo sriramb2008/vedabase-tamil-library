@@ -192,7 +192,7 @@ export function ReaderPage() {
       return;
     }
     if (mode === 'advanced') setAdvancedControlsOpen(true);
-    void updateSettings({ readingMode: mode });
+    void updateSettings({ readingMode: mode, readingModeExplicit: true });
   };
   const goToChapter = (unitId: string): void => {
     saveCurrentPosition();
