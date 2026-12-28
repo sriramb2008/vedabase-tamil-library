@@ -135,6 +135,7 @@ export function HomePage() {
                     showAuthors={false}
                     showTitles={false}
                     revealOnScroll={false}
+                    centered
                   />
                 </div>
                 <div className="home-library__cta reveal-on-scroll">

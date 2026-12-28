@@ -16,10 +16,12 @@ interface BookGridProps {
   showTitles?: boolean;
   /** Set false for featured/on-first-load grids that must never be opacity-hidden while animating. */
   revealOnScroll?: boolean;
+  /** Center the grid as a tight group (used for homepage featured row). */
+  centered?: boolean;
 }
 
 /** Responsive grid of books/collections using original EPUB covers. No colourful cards. */
-export function BookGrid({ books = [], collections = [], items, eagerCount = 0, showCollectionDetails = true, showAuthors = true, showTitles = true, revealOnScroll = true }: BookGridProps) {
+export function BookGrid({ books = [], collections = [], items, eagerCount = 0, showCollectionDetails = true, showAuthors = true, showTitles = true, revealOnScroll = true, centered = false }: BookGridProps) {
   const ordered = items ?? [
     ...collections.map((collection) => ({ kind: 'collection' as const, collection })),
     ...books.map((book) => ({ kind: 'book' as const, book })),
@@ -55,7 +57,7 @@ export function BookGrid({ books = [], collections = [], items, eagerCount = 0, 
   });
 
   return (
-    <ul className="book-grid" role="list">
+    <ul className={`book-grid${centered ? ' book-grid--centered' : ''}`} role="list">
       {entries.map((entry, index) => (
         <li key={entry.key} className={`book-grid__item${revealOnScroll ? ' reveal-on-scroll' : ''}`}>
           <Link to={entry.href} className="book-tile">
