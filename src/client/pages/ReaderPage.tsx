@@ -7,6 +7,7 @@ import {
 } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { SETTINGS_LIMITS } from '../../shared/constants';
+import type { ReadingSection } from '../../shared/types';
 import { clamp } from '../../shared/format';
 import type { Bookmark, ReadingPosition, StoredBundle } from '../../shared/types';
 import { Header } from '../components/Header';
@@ -24,6 +25,7 @@ import { getDb } from '../lib/db';
 import { resolveReaderTarget, tocPathForUnit, unitHref, unitLabel } from '../lib/navigation';
 import { bookmarkId, getBookmark, putBookmark, removeBookmark } from '../lib/bookmarks';
 import { fetchContentBundle } from '../lib/api';
+import { decorateScriptureHtml, detectScriptureSections, READING_SECTION_LABELS } from '../lib/scripture';
 import { useLibrary } from '../state/LibraryContext';
 import { useSettings } from '../state/SettingsContext';
 
@@ -116,6 +118,38 @@ export function ReaderPage() {
   const tocPath = bundle && activeUnit ? tocPathForUnit(bundle.toc, activeUnit.id) : [];
   const activeLabel = unitLabel(activeUnit, tocPath);
   const currentBookmarkId = bookmarkId(bookId, activeUnit?.id, activeFragment ?? undefined);
+
+  const isEnLocale = typeof document !== 'undefined' && document.documentElement.lang.toLowerCase().startsWith('en');
+  const readingSections = settings.readingSections;
+  const [bookSections, setBookSections] = useState<ReadingSection[]>([]);
+  const activeDecoratedHtml = bundle && activeUnit ? decorateScriptureHtml(activeUnit.html) : '';
+
+  useEffect(() => {
+    setBookSections([]);
+  }, [bookId]);
+
+  useEffect(() => {
+    if (!activeDecoratedHtml) return;
+    const found = detectScriptureSections(activeDecoratedHtml);
+    if (found.length === 0) return;
+    setBookSections((prev) => (found.every((k) => prev.includes(k)) ? prev : Array.from(new Set([...prev, ...found]))));
+  }, [activeDecoratedHtml]);
+
+  const setReadingSections = (next: ReadingSection[]): void => {
+    void updateSettings({ readingSections: next });
+  };
+  const toggleReadingSection = (key: ReadingSection): void => {
+    const active = readingSections.includes(key);
+    const next = active ? readingSections.filter((k) => k !== key) : [...readingSections, key];
+    // Never leave the reader empty: restoring all available sections acts as Show All.
+    setReadingSections(next.length > 0 ? next : [...bookSections]);
+  };
+  const currentPreset =
+    bookSections.length > 0 && bookSections.every((k) => readingSections.includes(k))
+      ? 'all'
+      : readingSections.length === 1 && bookSections.includes(readingSections[0])
+        ? readingSections[0]
+        : 'custom';
 
   const tracker = useReadingTracker(bookId, bundleState.status === 'ready' && Boolean(activeUnit));
 
@@ -522,7 +556,53 @@ export function ReaderPage() {
               </button>
             </div>
           </div>
-
+          
+          {bookSections.length > 0 ? (
+            <div className="reader-view-bar" role="group" aria-label={isEnLocale ? 'Reading display options' : 'வாசிப்புக் காட்சி விருப்பங்கள்'}>
+              <div className="reader-view-bar__chips">
+                {bookSections.map((key) => {
+                  const active = readingSections.includes(key);
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      className={`reader-view-chip${active ? ' is-active' : ''}`}
+                      aria-pressed={active}
+                      onClick={() => toggleReadingSection(key)}
+                    >
+                      <span className="reader-view-chip__dot" aria-hidden="true" />
+                      {READING_SECTION_LABELS[key][isEnLocale ? 'en' : 'ta']}
+                    </button>
+                  );
+                })}
+                <button
+                  type="button"
+                  className="reader-view-chip reader-view-chip--all"
+                  onClick={() => setReadingSections([...bookSections])}
+                >
+                  {isEnLocale ? 'Show All' : 'அனைத்தும்'}
+                </button>
+              </div>
+              <label className="reader-view-preset">
+                <span className="sr-only">{isEnLocale ? 'Reading preset' : 'வாசிப்பு முறை'}</span>
+                <select
+                  value={currentPreset}
+                  onChange={(e) => {
+                    const v = e.target.value;
+                    if (v === 'all') setReadingSections([...bookSections]);
+                    else if (v !== 'custom') setReadingSections([v as ReadingSection]);
+                  }}
+                >
+                  <option value="custom">{isEnLocale ? 'Custom' : 'தனிப்பயன்'}</option>
+                  <option value="all">{isEnLocale ? 'Full Reading' : 'முழு வாசிப்பு'}</option>
+                  {bookSections.includes('sloka') ? <option value="sloka">{isEnLocale ? 'Verse Text only' : 'ஸ்லோகம் மட்டும்'}</option> : null}
+                  {bookSections.includes('synonyms') ? <option value="synonyms">{isEnLocale ? 'Synonyms only' : 'சொற்பொருள் மட்டும்'}</option> : null}
+                  {bookSections.includes('translation') ? <option value="translation">{isEnLocale ? 'Translation only' : 'மொழிபெயர்ப்பு மட்டும்'}</option> : null}
+                  {bookSections.includes('purport') ? <option value="purport">{isEnLocale ? 'Purport only' : 'பொருளுரை மட்டும்'}</option> : null}
+                </select>
+              </label>
+            </div>
+          ) : null}
         </div>
 
         <div className="reader-sheet">
@@ -573,7 +653,7 @@ export function ReaderPage() {
             aria-label={`${bundle.metadata.title} — ${activeLabel ?? 'உரை'}`}
             onClick={handleArticleClick}
           >
-            <ScriptureView key={activeUnit.id} html={activeUnit.html} />
+            <ScriptureView key={activeUnit.id} html={activeUnit.html} sections={readingSections} />
           </article>
 
           <nav className="reader-pager" aria-label="பிரிவு வழிசெலுத்தல்">

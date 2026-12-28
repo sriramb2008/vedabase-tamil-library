@@ -301,6 +301,8 @@ export interface AdminPreviewResponse {
 export type ThemeMode = 'light' | 'dark';
 export type FontChoice = 'serif' | 'sans';
 
+export type ReadingSection = 'sloka' | 'synonyms' | 'translation' | 'purport';
+
 export interface AppSettings {
   theme: ThemeMode;
   fontSize: number;
@@ -315,6 +317,8 @@ export interface AppSettings {
   autoUpdate: boolean;
   wifiOnlyAuto: boolean;
   firstRunPromptDone: boolean;
+  /** Visible scripture sections in the reader; defaults to all available sections. */
+  readingSections: ReadingSection[];
 }
 
 export interface LocalBookMeta {

@@ -7,7 +7,8 @@ import {
   TIMEZONE_OPTIONS,
 } from '../../shared/constants';
 import { roundToStep } from '../../shared/format';
-import type { AppSettings, FontChoice, ThemeMode } from '../../shared/types';
+import { READING_SECTIONS } from '../../shared/constants';
+import type { AppSettings, FontChoice, ReadingSection, ThemeMode } from '../../shared/types';
 import { getDb } from './db';
 
 export function normalizeReminderTime(value: unknown): string {
@@ -47,7 +48,12 @@ export function mergeSettings(raw: Partial<AppSettings> | null | undefined): App
     src.firstRunPolicy === 'all' || src.firstRunPolicy === 'none' || src.firstRunPolicy === 'ask'
       ? src.firstRunPolicy
       : 'ask';
+  const readingSections: ReadingSection[] =
+    Array.isArray(src.readingSections) && src.readingSections.length > 0
+      ? READING_SECTIONS.filter((k) => (src.readingSections as unknown[]).includes(k))
+      : [...READING_SECTIONS];
   return {
+    readingSections,
     theme,
     fontSize,
     lineHeight,

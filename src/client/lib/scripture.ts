@@ -1,3 +1,11 @@
+import type { ReadingSection } from '../../shared/types';
+
+export const READING_SECTION_LABELS: Record<ReadingSection, { ta: string; en: string }> = {
+  sloka: { ta: 'ஸ்லோகம்', en: 'Verse Text' },
+  synonyms: { ta: 'சொற்பொருள்', en: 'Synonyms' },
+  translation: { ta: 'மொழிபெயர்ப்பு', en: 'Translation' },
+  purport: { ta: 'பொருளுரை', en: 'Purport' },
+};
 /**
  * Reader-side presentation helpers for server-sanitised scripture HTML.
  * Only class names and harmless internal-link anchors are added; no text, heading,
@@ -180,4 +188,52 @@ export function buildLocalSnippet(text: string, query: string, radius = 80): str
   const start = Math.max(0, idx - radius);
   const end = Math.min(clean.length, idx + query.length + radius);
   return `${start > 0 ? '…' : ''}${clean.slice(start, end).trim()}${end < clean.length ? '…' : ''}`;
+}
+
+
+const SECTION_SELECTORS: Record<ReadingSection, string> = {
+  sloka: '.vb-translit, div.text-center.line-spacening, div.text-center.line-spacing',
+  synonyms: '.vb-synonyms, .vb-label--synonyms',
+  translation: '.vb-translation, .vb-label--translation',
+  purport: '.vb-purport, .vb-purport--first, .vb-purport-heading, .vb-label--purport',
+};
+
+/** Sections actually present in decorated scripture HTML (never guessed from wording). */
+export function detectScriptureSections(decoratedHtml: string): ReadingSection[] {
+  if (typeof DOMParser === 'undefined') return [];
+  const doc = new DOMParser().parseFromString(`<!doctype html><html><body>${decoratedHtml}</body></html>`, 'text/html');
+  const found: ReadingSection[] = [];
+  for (const key of ['sloka', 'synonyms', 'translation', 'purport'] as ReadingSection[]) {
+    if (doc.body.querySelector(SECTION_SELECTORS[key])) found.push(key);
+  }
+  return found;
+}
+
+/**
+ * Hide unselected scripture sections from decorated HTML without altering any text.
+ * Structural headings, verse references and unclassified prose are always preserved.
+ */
+export function filterScriptureSections(decoratedHtml: string, sections: ReadingSection[]): string {
+  if (typeof DOMParser === 'undefined') return decoratedHtml;
+  const active = new Set(sections);
+  const hidden = (['sloka', 'synonyms', 'translation', 'purport'] as ReadingSection[]).filter((k) => !active.has(k));
+  if (hidden.length === 0) return decoratedHtml;
+
+  const doc = new DOMParser().parseFromString(
+    `<!doctype html><html><body><div id="vb-filter-root">${decoratedHtml}</div></body></html>`,
+    'text/html',
+  );
+  const root = doc.getElementById('vb-filter-root');
+  if (!root) return decoratedHtml;
+
+  const selector = hidden.map((k) => SECTION_SELECTORS[k]).join(', ');
+  root.querySelectorAll(selector).forEach((el) => el.remove());
+
+  // Prune wrapper divs left empty after filtering to avoid blank gaps.
+  Array.from(root.querySelectorAll('div')).reverse().forEach((el) => {
+    if (el === root) return;
+    if (!el.textContent?.trim() && !el.querySelector('img, a, svg, hr, table')) el.remove();
+  });
+
+  return root.innerHTML;
 }

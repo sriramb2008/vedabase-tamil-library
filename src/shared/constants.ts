@@ -1,4 +1,4 @@
-import type { AppSettings } from './types';
+import type { AppSettings, ReadingSection } from './types';
 
 export const CATEGORY_LABELS: Record<string, string> = {
   'bhagavad-gita': 'பகவத் கீதை',
@@ -37,6 +37,8 @@ export const SETTINGS_LIMITS = {
   dailyGoalMinutes: { min: 5, max: 180, step: 5, default: DEFAULT_DAILY_GOAL_MINUTES },
 };
 
+export const READING_SECTIONS: ReadingSection[] = ['sloka', 'synonyms', 'translation', 'purport'];
+
 export const DEFAULT_SETTINGS: AppSettings = {
   theme: 'light',
   fontSize: 18,
@@ -50,6 +52,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   autoUpdate: true,
   wifiOnlyAuto: true,
   firstRunPromptDone: false,
+  readingSections: [...READING_SECTIONS],
 };
 
 export const TIMEZONE_OPTIONS = [

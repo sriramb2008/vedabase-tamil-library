@@ -209,6 +209,98 @@
   .reader-tool--toc svg { width: 16px; height: 16px; }
 }
 
+/* ------------------------------ advanced reading view ------------------------------ */
+
+.reader-view-bar {
+  max-width: var(--header-max);
+  margin: 0 auto;
+  padding: 6px clamp(4px, 1.6vw, 16px) 8px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+
+.reader-view-bar__chips {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.reader-view-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 5px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--header-text-soft, var(--header-text));
+  font-family: var(--font-ui);
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, transform 120ms ease, border-color 140ms ease;
+}
+
+.reader-view-chip:hover {
+  background: var(--hover-tint);
+  color: var(--header-text);
+}
+
+.reader-view-chip:active {
+  transform: scale(0.96);
+}
+
+.reader-view-chip.is-active {
+  background: var(--nav-bg, rgba(212, 162, 76, 0.28));
+  border-color: var(--nav-border, #b8862c);
+  color: var(--header-text);
+}
+
+.reader-view-chip__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  background: transparent;
+  flex: 0 0 auto;
+}
+
+.reader-view-chip.is-active .reader-view-chip__dot {
+  background: var(--accent, #b83222);
+  border-color: var(--accent, #b83222);
+}
+
+.reader-view-chip--all {
+  font-weight: 700;
+}
+
+.reader-view-preset select {
+  min-height: 36px;
+  padding: 4px 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm, 8px);
+  background: var(--header-bg);
+  color: var(--header-text);
+  font-family: var(--font-ui);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@media (max-width: 420px) {
+  .reader-view-bar { padding-inline: 6px; }
+  .reader-view-chip { min-height: 38px; padding: 5px 9px; font-size: 0.8rem; }
+  .reader-view-preset { width: 100%; }
+  .reader-view-preset select { width: 100%; }
+}
+
 /* ------------------------------ reading sheet ------------------------------ */
 
 .reader-sheet {
