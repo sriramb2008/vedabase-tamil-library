@@ -25,7 +25,7 @@ export function buildChapters(toc: TocNode[], units: ReadingUnit[]): ChapterGrou
     };
 
     for (const child of node.children ?? []) add(child.unitId);
-    if (unitIds.length === 0) add(node.unitId);
+    add(node.unitId);
 
     // If no child targets existed, include units from the same source section as a fallback.
     if (unitIds.length === 0 && node.sectionId) {

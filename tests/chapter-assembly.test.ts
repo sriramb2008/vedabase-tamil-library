@@ -51,6 +51,7 @@ describe('Advanced View chapter assembly', () => {
     const proseChapters = buildChapters(prose.toc, prose.units);
     expect(proseChapters.length).toBeGreaterThan(85);
     expect(proseChapters.every((c) => c.unitIds.length >= 1)).toBe(true);
+    expect(findChapterForUnit(proseChapters, 'page_1.html')).toBe(0);
   });
 
   it('defaults to Advanced View and upgrades old implicit defaults safely', () => {
