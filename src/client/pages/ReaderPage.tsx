@@ -125,8 +125,18 @@ export function ReaderPage() {
   const activeDecoratedHtml = bundle && activeUnit ? decorateScriptureHtml(activeUnit.html) : '';
 
   useEffect(() => {
-    setBookSections([]);
-  }, [bookId]);
+    if (!bundle) {
+      setBookSections([]);
+      return;
+    }
+    // Detect available sections from the first units of the book so controls appear immediately.
+    const found = new Set<ReadingSection>();
+    const limit = Math.min(bundle.units.length, 40);
+    for (let i = 0; i < limit && found.size < 4; i++) {
+      for (const k of detectScriptureSections(decorateScriptureHtml(bundle.units[i].html))) found.add(k);
+    }
+    setBookSections(Array.from(found));
+  }, [bundle]);
 
   useEffect(() => {
     if (!activeDecoratedHtml) return;
