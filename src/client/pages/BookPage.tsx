@@ -428,24 +428,30 @@ export function BookPage() {
             ) : null}
             {manifest.tocSummary.topLevel.length > 0 ? (
               <ol className="toc-list toc-list--fallback">
-                {manifest.tocSummary.topLevel.map((label, index) => {
-                  const isKrishna = manifest.bookId === 'sm-7';
-                  // Number actual Krishna chapters in fallback too (skip intro/front matter before first chapter).
-                  const chapterOffset = 3; // first 3 are intro/front matter in sm-7 topLevel
-                  const n = isKrishna && index >= chapterOffset ? (index - chapterOffset + 1) : null;
-                  return (
-                  <li key={`${label}-${index}`} className="toc-item">
-                    <button
-                      type="button"
-                      className="toc-link toc-link--top toc-button"
-                      onClick={() => void handlePickFallback(label)}
-                      disabled={busyAction !== null}
-                    >
-                      {n ? (<><span className="chapter-number">{n}.</span><span className="chapter-title">{label}</span></>) : label}
-                    </button>
-                  </li>
-                  );
-                })}
+                {(() => {
+                  let bgChapterSeq = 0;
+                  return manifest.tocSummary.topLevel.map((label, index) => {
+                    const isKrishna = manifest.bookId === 'sm-7';
+                    // Number actual Krishna chapters in fallback too (skip intro/front matter before first chapter).
+                    const chapterOffset = 3; // first 3 are intro/front matter in sm-7 topLevel
+                    const isBgChapter = manifest.bookId === 'bg-2' && /^அத்தியாயம்\s/.test(label.trim());
+                    const n = isKrishna
+                      ? (index >= chapterOffset ? (index - chapterOffset + 1) : null)
+                      : isBgChapter ? ++bgChapterSeq : null;
+                    return (
+                    <li key={`${label}-${index}`} className="toc-item">
+                      <button
+                        type="button"
+                        className={`toc-link toc-link--top toc-button${n ? ' toc-link--numbered' : ''}`}
+                        onClick={() => void handlePickFallback(label)}
+                        disabled={busyAction !== null}
+                      >
+                        {n ? (<><span className="chapter-number">{n}.</span><span className="chapter-title">{label}</span></>) : label}
+                      </button>
+                    </li>
+                    );
+                  });
+                })()}
               </ol>
             ) : (
               <p className="muted">இந்த நூலுக்கு உள்ளடக்க அட்டவணை எதுவும் மூல கோப்பில் இல்லை.</p>

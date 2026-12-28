@@ -48,6 +48,19 @@ function normalizeKrishnaBookToc(nodes: TocNode[]): DisplayTocNode[] {
   return walk(nodes);
 }
 
+const BHAGAVAD_GITA_BOOK_ID = 'bg-2';
+const BG_CHAPTER_LABEL = /^அத்தியாயம்\s/;
+
+function normalizeBhagavadGitaToc(nodes: TocNode[]): DisplayTocNode[] {
+  let chapterSeq = 0;
+  return nodes.map((node) => {
+    const isChapter = BG_CHAPTER_LABEL.test(node.label.trim());
+    if (!isChapter) return { ...node, children: node.children as DisplayTocNode[] };
+    const chapterNumber = ++chapterSeq;
+    return { ...node, chapterNumber, children: node.children as DisplayTocNode[] };
+  });
+}
+
 function renderTocLabel(node: DisplayTocNode) {
   return (
     <>
@@ -141,7 +154,7 @@ function TocItem({
           {target ? (
             <Link
               to={target}
-              className={`${depth === 0 ? 'toc-link toc-link--top' : 'toc-link'}${active ? ' toc-link--active' : ''}`}
+              className={`${depth === 0 ? 'toc-link toc-link--top' : 'toc-link'}${typeof node.chapterNumber === 'number' ? ' toc-link--numbered' : ''}${active ? ' toc-link--active' : ''}`}
               onClick={onNavigate}
               aria-current={active ? 'page' : undefined}
             >
@@ -166,7 +179,7 @@ function TocItem({
     );
   }
 
-  const linkClass = `${depth === 0 ? 'toc-link toc-link--top' : 'toc-link'}${active ? ' toc-link--active' : ''}`;
+  const linkClass = `${depth === 0 ? 'toc-link toc-link--top' : 'toc-link'}${typeof node.chapterNumber === 'number' ? ' toc-link--numbered' : ''}${active ? ' toc-link--active' : ''}`;
   return (
     <li className={`toc-item toc-item--depth-${Math.min(depth, 3)}`}>
       {target ? (
@@ -197,7 +210,12 @@ export function TocList({
   ariaLabel = 'உள்ளடக்க அட்டவணை',
   activeUnitId,
 }: TocListProps) {
-  const displayToc: DisplayTocNode[] = bookId === 'sm-7' ? normalizeKrishnaBookToc(toc) : (toc as DisplayTocNode[]);
+  const displayToc: DisplayTocNode[] =
+    bookId === 'sm-7'
+      ? normalizeKrishnaBookToc(toc)
+      : bookId === BHAGAVAD_GITA_BOOK_ID
+        ? normalizeBhagavadGitaToc(toc)
+        : (toc as DisplayTocNode[]);
   if (displayToc.length === 0) {
     return <p className="muted">இந்த நூலுக்கு உள்ளடக்க அட்டவணை எதுவும் மூல கோப்பில் இல்லை.</p>;
   }
