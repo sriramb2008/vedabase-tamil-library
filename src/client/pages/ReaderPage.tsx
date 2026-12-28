@@ -1,6 +1,8 @@
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type MouseEvent as ReactMouseEvent,
@@ -27,6 +29,7 @@ import { bookmarkId, getBookmark, putBookmark, removeBookmark } from '../lib/boo
 import { fetchContentBundle } from '../lib/api';
 import { decorateScriptureHtml, detectScriptureSections, READING_SECTION_LABELS } from '../lib/scripture';
 import { buildChapters, findChapterForUnit } from '../lib/chapters';
+import { createScrollKeyGuard } from '../lib/scrollGuard';
 import { useLibrary } from '../state/LibraryContext';
 import { useSettings } from '../state/SettingsContext';
 
@@ -76,6 +79,10 @@ export function ReaderPage() {
   const restoringRef = useRef(false);
   const lastUnitIdRef = useRef<string | null>(null);
   const scrollTimerRef = useRef<number | null>(null);
+  const scrollGuardRef = useRef(createScrollKeyGuard());
+  const sectionAnchorRef = useRef<{ id: string; offset: number } | null>(null);
+  const savedPositionRef = useRef(savedPosition);
+  savedPositionRef.current = savedPosition;
 
   const manifest = catalogue?.books.find((b) => b.bookId === bookId);
   const local = getLocal(bookId);
@@ -113,6 +120,8 @@ export function ReaderPage() {
   const usingSavedPosition = Boolean(
     !requestedTarget && savedTarget && activeUnit && savedTarget.unitId === activeUnit.id,
   );
+  const usingSavedPositionRef = useRef(usingSavedPosition);
+  usingSavedPositionRef.current = usingSavedPosition;
   const activeFragment = requestedTarget?.unitId === activeUnit?.id ? requestedTarget?.fragment : undefined;
   activeUnitRef.current = activeUnit?.id ?? null;
 
@@ -124,8 +133,11 @@ export function ReaderPage() {
   const readingSections = settings.readingSections;
   const readingMode = settings.readingMode;
   const activeSections = readingMode === 'advanced' ? readingSections : undefined;
-  const chapters = bundle ? buildChapters(bundle.toc, bundle.units) : [];
-  const unitById = bundle ? new Map(bundle.units.map((u) => [u.id, u])) : new Map<string, NonNullable<typeof bundle>['units'][number]>();
+  const chapters = useMemo(() => (bundle ? buildChapters(bundle.toc, bundle.units) : []), [bundle]);
+  const unitById = useMemo(
+    () => (bundle ? new Map(bundle.units.map((u) => [u.id, u])) : new Map<string, NonNullable<typeof bundle>['units'][number]>()),
+    [bundle],
+  );
   const chapterIndex = findChapterForUnit(chapters, activeUnit?.id);
   const activeChapter = chapterIndex >= 0 ? chapters[chapterIndex] : null;
   const [bookSections, setBookSections] = useState<ReadingSection[]>([]);
@@ -153,8 +165,24 @@ export function ReaderPage() {
   }, [activeDecoratedHtml]);
 
   const setReadingSections = (next: ReadingSection[]): void => {
+    // Keep the reader anchored to the verse currently at the top when page height changes.
+    const nodes = Array.from(document.querySelectorAll<HTMLElement>('.reader-advanced-verse'));
+    const toolbarHeight = toolbarRef.current?.offsetHeight ?? 0;
+    const anchor = nodes
+      .map((el) => ({ id: el.id, offset: el.getBoundingClientRect().top - toolbarHeight - 12 }))
+      .find((v) => v.offset >= -40);
+    if (anchor) sectionAnchorRef.current = anchor;
     void updateSettings({ readingSections: next });
   };
+  useLayoutEffect(() => {
+    const anchor = sectionAnchorRef.current;
+    if (!anchor) return;
+    sectionAnchorRef.current = null;
+    const el = document.getElementById(anchor.id);
+    if (!el) return;
+    const top = el.getBoundingClientRect().top + window.scrollY - anchor.offset;
+    window.scrollTo({ top: Math.max(0, top), left: 0, behavior: 'auto' });
+  }, [readingSections]);
   const setReadingMode = (mode: AppSettings['readingMode']): void => {
     void updateSettings({ readingMode: mode });
   };
@@ -167,11 +195,13 @@ export function ReaderPage() {
   };
   useEffect(() => {
     if (readingMode !== 'advanced' || !activeUnit?.id || !activeChapter) return;
+    const key = `adv:${activeUnit.id}:${activeFragment ?? ''}`;
+    if (!scrollGuardRef.current.shouldScroll(key)) return;
     const raf = window.requestAnimationFrame(() => {
       document.getElementById(`verse-${activeUnit.id}`)?.scrollIntoView({ block: 'start', behavior: 'auto' });
     });
     return () => window.cancelAnimationFrame(raf);
-  }, [readingMode, activeUnit?.id, activeChapter]);
+  }, [readingMode, activeUnit?.id, activeFragment, activeChapter]);
   const toggleReadingSection = (key: ReadingSection): void => {
     const active = readingSections.includes(key);
     const next = active ? readingSections.filter((k) => k !== key) : [...readingSections, key];
@@ -228,6 +258,7 @@ export function ReaderPage() {
 
   useEffect(() => {
     let cancelled = false;
+    scrollGuardRef.current.reset();
     lastUnitIdRef.current = null;
     restoringRef.current = false;
     activeUnitRef.current = null;
@@ -335,6 +366,8 @@ export function ReaderPage() {
   useEffect(() => {
     const unitId = activeUnit?.id;
     if (!unitId) return undefined;
+    const key = `unit:${unitId}:${activeFragment ?? ''}`;
+    if (!scrollGuardRef.current.shouldScroll(key)) return undefined;
     const previous = lastUnitIdRef.current;
     lastUnitIdRef.current = unitId;
     restoringRef.current = true;
@@ -360,8 +393,9 @@ export function ReaderPage() {
       if (!placed) {
         scrollToArticleTop();
         const isFirstPlacement = previous === null;
-        if (isFirstPlacement && !activeFragment && usingSavedPosition && savedPosition && article) {
-          const extra = Math.max(0, article.offsetHeight - window.innerHeight * 0.6) * clamp(savedPosition.scrollRatio, 0, 1);
+        const pos = savedPositionRef.current;
+        if (isFirstPlacement && !activeFragment && usingSavedPositionRef.current && pos && article) {
+          const extra = Math.max(0, article.offsetHeight - window.innerHeight * 0.6) * clamp(pos.scrollRatio, 0, 1);
           window.scrollTo({ top: window.scrollY + extra, left: 0, behavior: 'auto' });
         }
       }
@@ -373,7 +407,7 @@ export function ReaderPage() {
     return () => {
       window.cancelAnimationFrame(raf);
     };
-  }, [activeUnit?.id, activeFragment, usingSavedPosition, savedPosition]);
+  }, [activeUnit?.id, activeFragment]);
 
   /* --------------------------------- TOC drawer --------------------------------- */
 
