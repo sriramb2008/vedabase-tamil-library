@@ -542,11 +542,16 @@ input[type='file']::file-selector-button:hover {
   line-height: 1;
   cursor: pointer;
   border-radius: var(--radius-sm);
+  transition: color 160ms ease, background-color 160ms ease, transform 140ms ease;
 }
 
 .toc-toggle:hover {
   color: var(--link);
   background: var(--hover-tint);
+}
+
+.toc-toggle:active {
+  transform: scale(0.9);
 }
 
 .toc-toggle:focus-visible {
@@ -556,11 +561,30 @@ input[type='file']::file-selector-button:hover {
 
 .toc-toggle__icon {
   display: block;
-  transform: translateY(-1px);
+  transform: translateY(-1px) rotate(0deg);
+  transition: transform 240ms ease;
+}
+
+.toc-item.is-open > .toc-row .toc-toggle__icon {
+  transform: translateY(-1px) rotate(90deg);
 }
 
 .toc-children {
   margin-left: 10px;
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 280ms cubic-bezier(0.22, 0.61, 0.36, 1), opacity 220ms ease;
+}
+
+.toc-children.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.toc-children__inner {
+  overflow: hidden;
+  min-height: 0;
 }
 
 .toc-text--group {

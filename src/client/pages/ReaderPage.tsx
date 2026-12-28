@@ -601,8 +601,14 @@ export function ReaderPage() {
         </div>
       </main>
 
-      {tocOpen ? (
-        <div className="reader-drawer" role="dialog" aria-modal="true" aria-labelledby="reader-drawer-title">
+      <div
+        className={`reader-drawer${tocOpen ? ' is-open' : ''}`}
+        role="dialog"
+        aria-modal="true"
+        aria-hidden={!tocOpen}
+        aria-labelledby="reader-drawer-title"
+        inert={!tocOpen}
+      >
           <div className="reader-drawer__overlay" onClick={() => setTocOpen(false)} aria-hidden="true" />
           <aside className="reader-drawer__panel">
             <div className="reader-drawer__head">
@@ -632,8 +638,7 @@ export function ReaderPage() {
               />
             </div>
           </aside>
-        </div>
-      ) : null}
+      </div>
     </div>
   );
 }

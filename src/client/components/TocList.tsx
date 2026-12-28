@@ -136,7 +136,7 @@ function TocItem({
             aria-label={open ? `${node.label} மறை` : `${node.label} காட்டு`}
             onClick={() => setOpen((v) => !v)}
           >
-            <span className="toc-toggle__icon" aria-hidden="true">{open ? '▾' : '▸'}</span>
+            <span className="toc-toggle__icon" aria-hidden="true">▸</span>
           </button>
           {target ? (
             <Link
@@ -151,8 +151,8 @@ function TocItem({
             <span className="toc-text toc-text--group">{renderTocLabel(node)}</span>
           )}
         </div>
-        {open ? (
-          <div id={panelId} className="toc-children">
+        <div id={panelId} className={`toc-children${open ? ' is-open' : ''}`}>
+          <div className="toc-children__inner" inert={!open}>
             <TocBranch
               nodes={node.children}
               bookId={bookId}
@@ -161,7 +161,7 @@ function TocItem({
               activeUnitId={activeUnitId}
             />
           </div>
-        ) : null}
+        </div>
       </li>
     );
   }
