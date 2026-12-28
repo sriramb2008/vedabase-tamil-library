@@ -29,8 +29,12 @@ export function CategoryPage() {
 
   const category = catalogue.categories.find((c) => c.key === key);
   const collections = (catalogue.collections ?? []).filter((c) => c.category === key);
-  const books = catalogue.books.filter((b) => b.category === key && !b.collectionId);
-  const label = category?.label ?? collections[0]?.categoryLabel ?? books[0]?.categoryLabel ?? '';
+  const books = catalogue.books.filter((b) => {
+    if (b.collectionId) return false;
+    if (b.bookId === 'sm-7') return key === 'krishna-book';
+    return b.category === key;
+  });
+  const label = category?.label ?? collections[0]?.categoryLabel ?? books[0]?.categoryLabel ?? (key === 'krishna-book' ? 'கிருஷ்ணா' : '');
   const total = collections.length + books.length;
 
   if (total === 0) {

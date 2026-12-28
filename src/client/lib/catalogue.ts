@@ -8,6 +8,10 @@ export interface CategoryGroup {
 }
 
 /** Group top-level library entries (collections + standalone books) by category in catalogue order. */
+export const KRISHNA_BOOK_ID = 'sm-7';
+export const KRISHNA_CATEGORY_KEY = 'krishna-book';
+export const KRISHNA_CATEGORY_LABEL = 'கிருஷ்ணா';
+
 export function groupCatalogue(catalogue: Catalogue): CategoryGroup[] {
   const groups: CategoryGroup[] = catalogue.categories.map((cat) => ({
     key: cat.key,
@@ -25,12 +29,26 @@ export function groupCatalogue(catalogue: Catalogue): CategoryGroup[] {
     }
     return group;
   };
+  const ensureBefore = (key: string, label: string, beforeKey: string) => {
+    let group = byKey.get(key);
+    if (group) return group;
+    group = { key, label, books: [], collections: [] };
+    const idx = groups.findIndex((g) => g.key === beforeKey);
+    if (idx >= 0) groups.splice(idx, 0, group);
+    else groups.push(group);
+    byKey.set(key, group);
+    return group;
+  };
 
   for (const collection of catalogue.collections ?? []) {
     ensure(collection.category, collection.categoryLabel).collections.push(collection);
   }
   for (const book of catalogue.books) {
     if (book.collectionId) continue; // shown inside its collection, not as a top-level card
+    if (book.bookId === KRISHNA_BOOK_ID) {
+      ensureBefore(KRISHNA_CATEGORY_KEY, KRISHNA_CATEGORY_LABEL, 'small-books').books.push(book);
+      continue;
+    }
     ensure(book.category, book.categoryLabel).books.push(book);
   }
   return groups.filter((g) => g.books.length > 0 || g.collections.length > 0);

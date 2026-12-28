@@ -3,6 +3,7 @@ import type { AppSettings, ReadingSection } from './types';
 export const CATEGORY_LABELS: Record<string, string> = {
   'bhagavad-gita': 'பகவத் கீதை',
   'srimad-bhagavatam': 'ஸ்ரீமத் பாகவதம்',
+  'krishna-book': 'கிருஷ்ணா',
   'small-books': 'சிறிய நூல்கள்',
   other: 'மற்றவை',
 };
