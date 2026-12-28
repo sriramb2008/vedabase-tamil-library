@@ -123,6 +123,7 @@ export function ReaderPage() {
   const isEnLocale = typeof document !== 'undefined' && document.documentElement.lang.toLowerCase().startsWith('en');
   const readingSections = settings.readingSections;
   const readingMode = settings.readingMode;
+  const activeSections = readingMode === 'advanced' ? readingSections : undefined;
   const chapters = bundle ? buildChapters(bundle.toc, bundle.units) : [];
   const unitById = bundle ? new Map(bundle.units.map((u) => [u.id, u])) : new Map<string, NonNullable<typeof bundle>['units'][number]>();
   const chapterIndex = findChapterForUnit(chapters, activeUnit?.id);
@@ -610,7 +611,7 @@ export function ReaderPage() {
                   {isEnLocale ? 'Advanced View' : 'மேம்பட்ட வாசிப்பு'}
                 </button>
               </div>
-              {bookSections.length > 0 ? (<div className="reader-view-bar__chips">
+              {readingMode === 'advanced' && bookSections.length > 0 ? (<div className="reader-view-bar__chips">
                 {bookSections.map((key) => {
                   const active = readingSections.includes(key);
                   return (
@@ -634,7 +635,7 @@ export function ReaderPage() {
                   {isEnLocale ? 'Show All' : 'அனைத்தும்'}
                 </button>
               </div>) : null}
-              {bookSections.length > 0 ? (<label className="reader-view-preset">
+              {readingMode === 'advanced' && bookSections.length > 0 ? (<label className="reader-view-preset">
                 <span className="sr-only">{isEnLocale ? 'Reading preset' : 'வாசிப்பு முறை'}</span>
                 <select
                   value={currentPreset}
@@ -715,13 +716,13 @@ export function ReaderPage() {
                       id={`verse-${uid}`}
                       className={`reader-advanced-verse${uid === activeUnit.id ? ' is-target' : ''}`}
                     >
-                      <ScriptureView html={unit.html} sections={readingSections} />
+                      <ScriptureView html={unit.html} sections={activeSections} />
                     </section>
                   );
                 })}
               </div>
             ) : (
-              <ScriptureView key={activeUnit.id} html={activeUnit.html} sections={readingSections} />
+              <ScriptureView key={activeUnit.id} html={activeUnit.html} sections={activeSections} />
             )}
           </article>
 
