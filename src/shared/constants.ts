@@ -53,7 +53,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   wifiOnlyAuto: true,
   firstRunPromptDone: false,
   readingSections: [...READING_SECTIONS],
-  readingMode: 'advanced' as const,
+  readingMode: 'default' as const,
   readingModeExplicit: false,
 };
 

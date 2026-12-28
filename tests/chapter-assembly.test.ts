@@ -54,10 +54,11 @@ describe('Advanced View chapter assembly', () => {
     expect(findChapterForUnit(proseChapters, 'page_1.html')).toBe(0);
   });
 
-  it('defaults to Advanced View and upgrades old implicit defaults safely', () => {
-    expect(mergeSettings({}).readingMode).toBe('advanced');
-    expect(mergeSettings({ readingMode: 'default' }).readingMode).toBe('advanced');
-    expect(mergeSettings({ readingMode: 'default', readingModeExplicit: true }).readingMode).toBe('default');
+  it('defaults to Default View while preserving explicit choices and reverting old auto-advanced', () => {
+    expect(mergeSettings({}).readingMode).toBe('default');
+    expect(mergeSettings({ readingMode: 'default' }).readingMode).toBe('default');
+    expect(mergeSettings({ readingMode: 'advanced' }).readingMode).toBe('default'); // auto-assigned by previous version
     expect(mergeSettings({ readingMode: 'advanced', readingModeExplicit: true }).readingMode).toBe('advanced');
+    expect(mergeSettings({ readingMode: 'default', readingModeExplicit: true }).readingMode).toBe('default');
   });
 });
