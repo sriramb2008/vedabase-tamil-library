@@ -127,8 +127,15 @@ export function HomePage() {
               </EmptyState>
             ) : (
               <>
-                <div className="reveal-on-scroll">
-                  <BookGrid items={featured} eagerCount={6} showCollectionDetails={false} showAuthors={false} showTitles={false} />
+                <div>
+                  <BookGrid
+                    items={featured}
+                    eagerCount={6}
+                    showCollectionDetails={false}
+                    showAuthors={false}
+                    showTitles={false}
+                    revealOnScroll={false}
+                  />
                 </div>
                 <div className="home-library__cta reveal-on-scroll">
                   <Link to="/library" className="btn btn--primary home-view-all">
