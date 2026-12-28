@@ -302,6 +302,7 @@ export type ThemeMode = 'light' | 'dark';
 export type FontChoice = 'serif' | 'sans';
 
 export type ReadingSection = 'sloka' | 'synonyms' | 'translation' | 'purport';
+export type ReadingMode = 'default' | 'advanced';
 
 export interface AppSettings {
   theme: ThemeMode;
@@ -319,6 +320,8 @@ export interface AppSettings {
   firstRunPromptDone: boolean;
   /** Visible scripture sections in the reader; defaults to all available sections. */
   readingSections: ReadingSection[];
+  /** Default: one reading unit at a time. Advanced: full chapter continuously. */
+  readingMode: ReadingMode;
 }
 
 export interface LocalBookMeta {

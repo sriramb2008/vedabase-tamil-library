@@ -211,6 +211,54 @@
 
 /* ------------------------------ advanced reading view ------------------------------ */
 
+.reader-view-bar__modes {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+
+.reader-mode-btn {
+  flex: 1 1 0;
+  min-height: 38px;
+  padding: 6px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--header-text-soft, var(--header-text));
+  font-family: var(--font-ui);
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, transform 120ms ease;
+}
+
+.reader-mode-btn:hover { background: var(--hover-tint); color: var(--header-text); }
+.reader-mode-btn:active { transform: scale(0.98); }
+.reader-mode-btn.is-active {
+  background: var(--nav-bg, rgba(212, 162, 76, 0.3));
+  border-color: var(--nav-border, #b8862c);
+  color: var(--header-text);
+}
+
+.reader-advanced-chapter h1 { text-align: center; margin-top: 0.35em; }
+.reader-advanced-verse { scroll-margin-top: 140px; }
+.reader-advanced-verse + .reader-advanced-verse {
+  border-top: 1px dashed var(--border);
+  margin-top: 1.25em;
+  padding-top: 0.4em;
+}
+.reader-advanced-chapter .scripture-body p.vb-verse-ref { margin-top: 0.35em; }
+.reader-advanced-verse.is-target > .scripture-body > p.vb-verse-ref {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@media (max-width: 660px) {
+  .reader-advanced-verse { scroll-margin-top: 160px; }
+}
+
+
 .reader-view-bar {
   max-width: var(--header-max);
   margin: 0 auto;

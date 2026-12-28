@@ -52,8 +52,10 @@ export function mergeSettings(raw: Partial<AppSettings> | null | undefined): App
     Array.isArray(src.readingSections) && src.readingSections.length > 0
       ? READING_SECTIONS.filter((k) => (src.readingSections as unknown[]).includes(k))
       : [...READING_SECTIONS];
+  const readingMode: AppSettings['readingMode'] = src.readingMode === 'advanced' ? 'advanced' : 'default';
   return {
     readingSections,
+    readingMode,
     theme,
     fontSize,
     lineHeight,

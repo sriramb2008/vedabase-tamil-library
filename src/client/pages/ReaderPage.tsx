@@ -7,7 +7,7 @@ import {
 } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { SETTINGS_LIMITS } from '../../shared/constants';
-import type { ReadingSection } from '../../shared/types';
+import type { AppSettings, ReadingSection } from '../../shared/types';
 import { clamp } from '../../shared/format';
 import type { Bookmark, ReadingPosition, StoredBundle } from '../../shared/types';
 import { Header } from '../components/Header';
@@ -26,6 +26,7 @@ import { resolveReaderTarget, tocPathForUnit, unitHref, unitLabel } from '../lib
 import { bookmarkId, getBookmark, putBookmark, removeBookmark } from '../lib/bookmarks';
 import { fetchContentBundle } from '../lib/api';
 import { decorateScriptureHtml, detectScriptureSections, READING_SECTION_LABELS } from '../lib/scripture';
+import { buildChapters, findChapterForUnit } from '../lib/chapters';
 import { useLibrary } from '../state/LibraryContext';
 import { useSettings } from '../state/SettingsContext';
 
@@ -121,6 +122,11 @@ export function ReaderPage() {
 
   const isEnLocale = typeof document !== 'undefined' && document.documentElement.lang.toLowerCase().startsWith('en');
   const readingSections = settings.readingSections;
+  const readingMode = settings.readingMode;
+  const chapters = bundle ? buildChapters(bundle.toc, bundle.units) : [];
+  const unitById = bundle ? new Map(bundle.units.map((u) => [u.id, u])) : new Map<string, NonNullable<typeof bundle>['units'][number]>();
+  const chapterIndex = findChapterForUnit(chapters, activeUnit?.id);
+  const activeChapter = chapterIndex >= 0 ? chapters[chapterIndex] : null;
   const [bookSections, setBookSections] = useState<ReadingSection[]>([]);
   const activeDecoratedHtml = bundle && activeUnit ? decorateScriptureHtml(activeUnit.html) : '';
 
@@ -148,6 +154,23 @@ export function ReaderPage() {
   const setReadingSections = (next: ReadingSection[]): void => {
     void updateSettings({ readingSections: next });
   };
+  const setReadingMode = (mode: AppSettings['readingMode']): void => {
+    void updateSettings({ readingMode: mode });
+  };
+  const goToChapter = (unitId: string): void => {
+    saveCurrentPosition();
+    const next = new URLSearchParams();
+    next.set('unit', unitId);
+    setSearchParams(next);
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+  };
+  useEffect(() => {
+    if (readingMode !== 'advanced' || !activeUnit?.id || !activeChapter) return;
+    const raf = window.requestAnimationFrame(() => {
+      document.getElementById(`verse-${activeUnit.id}`)?.scrollIntoView({ block: 'start', behavior: 'auto' });
+    });
+    return () => window.cancelAnimationFrame(raf);
+  }, [readingMode, activeUnit?.id, activeChapter]);
   const toggleReadingSection = (key: ReadingSection): void => {
     const active = readingSections.includes(key);
     const next = active ? readingSections.filter((k) => k !== key) : [...readingSections, key];
@@ -567,9 +590,27 @@ export function ReaderPage() {
             </div>
           </div>
           
-          {bookSections.length > 0 ? (
+          {bundle ? (
             <div className="reader-view-bar" role="group" aria-label={isEnLocale ? 'Reading display options' : 'வாசிப்புக் காட்சி விருப்பங்கள்'}>
-              <div className="reader-view-bar__chips">
+              <div className="reader-view-bar__modes">
+                <button
+                  type="button"
+                  className={`reader-mode-btn${readingMode === 'default' ? ' is-active' : ''}`}
+                  aria-pressed={readingMode === 'default'}
+                  onClick={() => setReadingMode('default')}
+                >
+                  {isEnLocale ? 'Default View' : 'இயல்பான வாசிப்பு'}
+                </button>
+                <button
+                  type="button"
+                  className={`reader-mode-btn${readingMode === 'advanced' ? ' is-active' : ''}`}
+                  aria-pressed={readingMode === 'advanced'}
+                  onClick={() => setReadingMode('advanced')}
+                >
+                  {isEnLocale ? 'Advanced View' : 'மேம்பட்ட வாசிப்பு'}
+                </button>
+              </div>
+              {bookSections.length > 0 ? (<div className="reader-view-bar__chips">
                 {bookSections.map((key) => {
                   const active = readingSections.includes(key);
                   return (
@@ -592,8 +633,8 @@ export function ReaderPage() {
                 >
                   {isEnLocale ? 'Show All' : 'அனைத்தும்'}
                 </button>
-              </div>
-              <label className="reader-view-preset">
+              </div>) : null}
+              {bookSections.length > 0 ? (<label className="reader-view-preset">
                 <span className="sr-only">{isEnLocale ? 'Reading preset' : 'வாசிப்பு முறை'}</span>
                 <select
                   value={currentPreset}
@@ -610,7 +651,7 @@ export function ReaderPage() {
                   {bookSections.includes('translation') ? <option value="translation">{isEnLocale ? 'Translation only' : 'மொழிபெயர்ப்பு மட்டும்'}</option> : null}
                   {bookSections.includes('purport') ? <option value="purport">{isEnLocale ? 'Purport only' : 'பொருளுரை மட்டும்'}</option> : null}
                 </select>
-              </label>
+              </label>) : null}
             </div>
           ) : null}
         </div>
@@ -663,34 +704,83 @@ export function ReaderPage() {
             aria-label={`${bundle.metadata.title} — ${activeLabel ?? 'உரை'}`}
             onClick={handleArticleClick}
           >
-            <ScriptureView key={activeUnit.id} html={activeUnit.html} sections={readingSections} />
+            {readingMode === 'advanced' && activeChapter ? (
+              <div className="reader-advanced-chapter" data-chapter={activeChapter.id}>
+                {activeChapter.unitIds.map((uid) => {
+                  const unit = unitById.get(uid);
+                  if (!unit) return null;
+                  return (
+                    <section
+                      key={uid}
+                      id={`verse-${uid}`}
+                      className={`reader-advanced-verse${uid === activeUnit.id ? ' is-target' : ''}`}
+                    >
+                      <ScriptureView html={unit.html} sections={readingSections} />
+                    </section>
+                  );
+                })}
+              </div>
+            ) : (
+              <ScriptureView key={activeUnit.id} html={activeUnit.html} sections={readingSections} />
+            )}
           </article>
 
-          <nav className="reader-pager" aria-label="பிரிவு வழிசெலுத்தல்">
-            <button
-              type="button"
-              className="reader-pager__btn"
-              onClick={() => prevUnit && goToUnit(prevUnit.id)}
-              disabled={!prevUnit}
-              title={prevUnit ? unitLabel(prevUnit, tocPathForUnit(bundle.toc, prevUnit.id)) ?? undefined : undefined}
-            >
-              <ChevronLeftIcon width={20} height={20} />
-              <span>முந்தைய பிரிவு</span>
-            </button>
-            <button type="button" className="reader-pager__btn reader-pager__btn--center" onClick={() => setTocOpen(true)}>
-              <ListIcon width={20} height={20} />
-              <span>உள்ளடக்கம்</span>
-            </button>
-            <button
-              type="button"
-              className="reader-pager__btn"
-              onClick={() => nextUnit && goToUnit(nextUnit.id)}
-              disabled={!nextUnit}
-              title={nextUnit ? unitLabel(nextUnit, tocPathForUnit(bundle.toc, nextUnit.id)) ?? undefined : undefined}
-            >
-              <span>அடுத்த பிரிவு</span>
-              <ChevronRightIcon width={20} height={20} />
-            </button>
+          <nav className="reader-pager" aria-label="பிரிவு வழிசெலுத்துதல்">
+            {readingMode === 'advanced' && activeChapter ? (
+              <>
+                <button
+                  type="button"
+                  className="reader-pager__btn"
+                  onClick={() => chapterIndex > 0 && goToChapter(chapters[chapterIndex - 1].unitIds[0])}
+                  disabled={chapterIndex <= 0}
+                  title={chapterIndex > 0 ? chapters[chapterIndex - 1].label : undefined}
+                >
+                  <ChevronLeftIcon width={20} height={20} />
+                  <span>{isEnLocale ? 'Previous Chapter' : 'முந்தைய அத்தியாயம்'}</span>
+                </button>
+                <button type="button" className="reader-pager__btn reader-pager__btn--center" onClick={() => setTocOpen(true)}>
+                  <ListIcon width={20} height={20} />
+                  <span>உள்ளடக்கம்</span>
+                </button>
+                <button
+                  type="button"
+                  className="reader-pager__btn"
+                  onClick={() => chapterIndex < chapters.length - 1 && goToChapter(chapters[chapterIndex + 1].unitIds[0])}
+                  disabled={chapterIndex >= chapters.length - 1}
+                  title={chapterIndex < chapters.length - 1 ? chapters[chapterIndex + 1].label : undefined}
+                >
+                  <span>{isEnLocale ? 'Next Chapter' : 'அடுத்த அத்தியாயம்'}</span>
+                  <ChevronRightIcon width={20} height={20} />
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  className="reader-pager__btn"
+                  onClick={() => prevUnit && goToUnit(prevUnit.id)}
+                  disabled={!prevUnit}
+                  title={prevUnit ? unitLabel(prevUnit, tocPathForUnit(bundle.toc, prevUnit.id)) ?? undefined : undefined}
+                >
+                  <ChevronLeftIcon width={20} height={20} />
+                  <span>முந்தைய பிரிவு</span>
+                </button>
+                <button type="button" className="reader-pager__btn reader-pager__btn--center" onClick={() => setTocOpen(true)}>
+                  <ListIcon width={20} height={20} />
+                  <span>உள்ளடக்கம்</span>
+                </button>
+                <button
+                  type="button"
+                  className="reader-pager__btn"
+                  onClick={() => nextUnit && goToUnit(nextUnit.id)}
+                  disabled={!nextUnit}
+                  title={nextUnit ? unitLabel(nextUnit, tocPathForUnit(bundle.toc, nextUnit.id)) ?? undefined : undefined}
+                >
+                  <span>அடுத்த பிரிவு</span>
+                  <ChevronRightIcon width={20} height={20} />
+                </button>
+              </>
+            )}
           </nav>
         </div>
       </main>
