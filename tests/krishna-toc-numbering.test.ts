@@ -19,7 +19,7 @@ describe('Krishna Book TOC numbering', () => {
     expect(html).toContain('>6.<');
     expect(html).toContain('பூதனா வதம்');
     expect(html).toContain('>89.<');
-    expect((html.match(/class=\"chapter-number\"/g) || []).length).toBe(89);
+    expect((html.match(/class=\"chapter-number\">[0-9]+\.<\/span>/g) || []).length).toBe(89);
     expect(html).not.toContain('>அத்தியாயம் 1<');
     expect(html).not.toContain('>அத்தியாயம் 2<');
     // intro remains unnumbered

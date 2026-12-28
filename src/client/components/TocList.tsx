@@ -49,15 +49,14 @@ function normalizeKrishnaBookToc(nodes: TocNode[]): DisplayTocNode[] {
 }
 
 function renderTocLabel(node: DisplayTocNode) {
-  if (typeof node.chapterNumber === 'number') {
-    return (
-      <>
-        <span className="chapter-number">{node.chapterNumber}.</span>
-        <span className="chapter-title">{node.label}</span>
-      </>
-    );
-  }
-  return node.label;
+  return (
+    <>
+      <span className="chapter-number">
+        {typeof node.chapterNumber === 'number' ? `${node.chapterNumber}.` : ''}
+      </span>
+      <span className="chapter-title">{node.label}</span>
+    </>
+  );
 }
 
 interface TocListProps {
