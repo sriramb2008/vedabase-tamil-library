@@ -185,6 +185,7 @@
 }
 
 @media (max-width: 660px) {
+  .reader-tool--back .reader-tool__label { display: none; }
   .reader-toolbar__title {
     text-align: left;
     padding-inline: 2px;
@@ -197,10 +198,15 @@
   }
 }
 
-@media (max-width: 360px) {
+@media (max-width: 420px) {
+  .reader-toolbar__inner { padding-inline: 4px; gap: 2px; }
   .reader-toolbar__group { gap: 0; }
-  .reader-toolbar__group .reader-tool--icon { min-width: 40px; width: 40px; }
-  .reader-tool--toc { padding: 6px 8px; font-size: 0.84rem; }
+  .reader-tool--back, .reader-toolbar__group .reader-tool--icon {
+    min-width: 36px; width: 36px; min-height: 40px; height: 40px;
+  }
+  .reader-toolbar__title { font-size: 0.85rem; }
+  .reader-tool--toc { min-height: 40px; padding: 4px 7px; gap: 4px; font-size: 0.8rem; }
+  .reader-tool--toc svg { width: 16px; height: 16px; }
 }
 
 /* ------------------------------ reading sheet ------------------------------ */

@@ -465,7 +465,7 @@ export function ReaderPage() {
         <div className="reader-toolbar" ref={toolbarRef}>
           <div className="reader-toolbar__inner">
             <div className="reader-toolbar__group">
-              <Link to={`/books/${encodeURIComponent(bookId)}`} className="reader-tool" aria-label="நூல் பக்கம் திரும்பு">
+              <Link to={`/books/${encodeURIComponent(bookId)}`} className="reader-tool reader-tool--back" aria-label="நூல் பக்கம் திரும்பு">
                 <ArrowLeftIcon width={20} height={20} />
                 <span className="reader-tool__label">நூல் பக்கம்</span>
               </Link>
