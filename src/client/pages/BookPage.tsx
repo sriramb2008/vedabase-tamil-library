@@ -261,7 +261,7 @@ export function BookPage() {
               return (
                 <li key={volume.bookId} className="book-list__item">
                   <Link to={`/books/${volume.bookId}`} className="book-list__cover" aria-hidden="true" tabIndex={-1}>
-                    <BookCover bookId={volume.bookId} title={formatSbVolumeTitle(volume.volumeLabel ?? volume.title, volume.bookId)} coverUrl={volume.coverUrl} size="thumb" />
+                    <BookCover bookId={volume.bookId} title={formatSbVolumeTitle(volume.volumeLabel ?? volume.title, volume.bookId)} coverUrl={volume.coverUrl} thumbUrl={volume.thumbUrl} size="thumb" />
                   </Link>
                   <div className="book-list__body">
                     <h3 className="book-list__title">

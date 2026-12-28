@@ -145,6 +145,8 @@ export interface BookManifest {
   description: string | null;
   language: string;
   coverUrl: string | null;
+  /** Lightweight WebP thumbnail for cards (static export only). */
+  thumbUrl?: string | null;
   downloadUrl: string;
   /** Size in bytes of the offline content bundle. */
   fileSize: number;
@@ -176,6 +178,8 @@ export interface CollectionManifest {
   category: string;
   categoryLabel: string;
   coverUrl: string | null;
+  /** Lightweight WebP thumbnail for cards (static export only). */
+  thumbUrl?: string | null;
   description: string | null;
   volumeCount: number;
   /** Ordered child volumes; each is a real published book with its own content bundle. */

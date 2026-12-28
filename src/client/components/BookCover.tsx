@@ -1,29 +1,43 @@
-﻿import { useEffect, useState } from 'react';
+﻿import { useEffect, useRef, useState } from 'react';
 
 interface BookCoverProps {
   bookId: string;
   title: string;
   coverUrl?: string | null;
+  /** Lightweight WebP thumbnail for cards/grid; full coverUrl is used for hero. */
+  thumbUrl?: string | null;
   size?: 'grid' | 'thumb' | 'hero';
   eager?: boolean;
 }
 
 /**
- * Shows the book's original EPUB cover. Uses the real cover URL directly for reliability
- * (static-hosted extensionless JPEGs are still decodable by the browser). Falls back to the
- * original emblem only when no cover exists or the image truly cannot be loaded.
+ * Shows the book's original EPUB cover (lightweight thumbnail for cards, full resolution for hero).
+ * Falls back to the full cover once if the thumbnail fails, then to the original emblem.
  */
-export function BookCover({ bookId, title, coverUrl, size = 'grid', eager = false }: BookCoverProps) {
+export function BookCover({ bookId, title, coverUrl, thumbUrl, size = 'grid', eager = false }: BookCoverProps) {
   const [failed, setFailed] = useState(false);
-  const [retry, setRetry] = useState(0);
+  const [useFull, setUseFull] = useState(false);
+  const retriedRef = useRef(false);
 
   useEffect(() => {
     setFailed(false);
-    setRetry(0);
-  }, [bookId, coverUrl]);
+    setUseFull(false);
+    retriedRef.current = false;
+  }, [bookId, coverUrl, thumbUrl]);
 
-  const src = coverUrl ? (retry > 0 ? `${coverUrl}${coverUrl.includes('?') ? '&' : '?'}v=${retry}` : coverUrl) : null;
+  const preferred = size === 'hero' ? coverUrl : (thumbUrl ?? coverUrl);
+  const src = useFull ? coverUrl : preferred;
   const showImage = Boolean(src) && !failed;
+
+  const handleError = () => {
+    // If a thumbnail failed, try the full original cover once.
+    if (!useFull && coverUrl && coverUrl !== preferred && !retriedRef.current) {
+      retriedRef.current = true;
+      setUseFull(true);
+      return;
+    }
+    setFailed(true);
+  };
 
   return (
     <div className={`book-cover book-cover--${size}${showImage ? ' has-image' : ''}`}>
@@ -32,12 +46,12 @@ export function BookCover({ bookId, title, coverUrl, size = 'grid', eager = fals
           className="book-cover__img"
           src={src ?? undefined}
           alt={`${title} — நூல் அட்டை`}
+          width={350}
+          height={557}
           loading={eager ? 'eager' : 'lazy'}
+          fetchPriority={eager ? 'high' : undefined}
           decoding="async"
-          onError={() => {
-            if (retry < 1 && coverUrl) setRetry((n) => n + 1);
-            else setFailed(true);
-          }}
+          onError={handleError}
         />
       ) : (
         <div className="book-cover__fallback" role="img" aria-label={`${title} — நூல் அட்டை`}>

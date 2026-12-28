@@ -67,7 +67,7 @@ export function CategoryPage() {
         {collections.map((collection) => (
           <li key={`c-${collection.collectionId}`} className="book-list__item">
             <Link to={`/books/${collection.collectionId}`} className="book-list__cover" aria-hidden="true" tabIndex={-1}>
-              <BookCover bookId={collection.volumes[0]?.bookId ?? collection.collectionId} title={collection.title} coverUrl={collection.coverUrl} size="thumb" />
+              <BookCover bookId={collection.volumes[0]?.bookId ?? collection.collectionId} title={collection.title} coverUrl={collection.coverUrl} thumbUrl={collection.thumbUrl} size="thumb" />
             </Link>
             <div className="book-list__body">
               <h2 className="book-list__title">
@@ -86,7 +86,7 @@ export function CategoryPage() {
           return (
             <li key={book.bookId} className="book-list__item">
               <Link to={`/books/${book.bookId}`} className="book-list__cover" aria-hidden="true" tabIndex={-1}>
-                <BookCover bookId={book.bookId} title={formatSbVolumeTitle(book.title, book.bookId)} coverUrl={book.coverUrl} size="thumb" />
+                <BookCover bookId={book.bookId} title={formatSbVolumeTitle(book.title, book.bookId)} coverUrl={book.coverUrl} thumbUrl={book.thumbUrl} size="thumb" />
               </Link>
               <div className="book-list__body">
                 <h2 className="book-list__title">

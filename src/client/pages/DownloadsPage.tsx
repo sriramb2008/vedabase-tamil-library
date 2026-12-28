@@ -150,7 +150,7 @@ export function DownloadsPage() {
             return (
               <li key={book.bookId} className="download-row">
                 <Link to={`/books/${book.bookId}`} className="download-row__cover" tabIndex={-1} aria-hidden="true">
-                  <BookCover bookId={book.bookId} title={formatSbVolumeTitle(book.title, book.bookId)} coverUrl={book.coverUrl} size="thumb" />
+                  <BookCover bookId={book.bookId} title={formatSbVolumeTitle(book.title, book.bookId)} coverUrl={book.coverUrl} thumbUrl={book.thumbUrl} size="thumb" />
                 </Link>
                 <div className="download-row__body">
                   <h2 className="download-row__title">

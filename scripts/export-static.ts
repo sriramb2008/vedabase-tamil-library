@@ -1,4 +1,5 @@
 import { mkdir, writeFile } from 'node:fs/promises';
+import sharp from 'sharp';
 import path from 'node:path';
 import { loadConfig } from '../src/server/config.js';
 import { openDatabase } from '../src/server/db/database.js';
@@ -28,19 +29,24 @@ async function main() {
     const ext = covers.get(bookId)?.ext ?? 'jpg';
     return `/static-api/books/${encodeURIComponent(bookId)}/cover.${ext}`;
   };
+  const staticThumbUrl = (bookId: string): string | null =>
+    covers.has(bookId) ? `/static-api/books/${encodeURIComponent(bookId)}/cover-thumb-v1.webp` : null;
   const staticCatalogue = {
     ...catalogue,
     collections: catalogue.collections.map((c) => ({
       ...c,
       coverUrl: c.coverUrl ? staticCoverUrl(c.volumes[0]?.bookId ?? c.collectionId) : null,
+      thumbUrl: c.coverUrl ? staticThumbUrl(c.volumes[0]?.bookId ?? c.collectionId) : null,
       volumes: c.volumes.map((v) => ({
         ...v,
         coverUrl: v.coverUrl ? staticCoverUrl(v.bookId) : null,
+        thumbUrl: v.coverUrl ? staticThumbUrl(v.bookId) : null,
       })),
     })),
     books: catalogue.books.map((b) => ({
       ...b,
       coverUrl: b.coverUrl ? staticCoverUrl(b.bookId) : null,
+      thumbUrl: b.coverUrl ? staticThumbUrl(b.bookId) : null,
     })),
   };
   await writeFile(path.join(out, 'catalogue.json'), JSON.stringify(staticCatalogue), 'utf8');
@@ -58,6 +64,10 @@ async function main() {
     if (cover) {
       await writeFile(path.join(dir, `cover.${cover.ext}`), cover.data);
       await writeFile(path.join(dir, 'cover'), cover.data);
+      await sharp(cover.data)
+        .resize({ width: 240, withoutEnlargement: true })
+        .webp({ quality: 72, effort: 4 })
+        .toFile(path.join(dir, 'cover-thumb-v1.webp'));
     }
     console.log(`exported ${book.bookId}`);
   }

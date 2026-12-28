@@ -35,6 +35,7 @@ export function BookGrid({ books = [], collections = [], items, eagerCount = 0, 
         title: c.title,
         author: c.author,
         coverUrl: c.coverUrl,
+        thumbUrl: c.thumbUrl,
         meta: `${c.volumeCount} தொகுதிகள்`,
       };
     }
@@ -48,6 +49,7 @@ export function BookGrid({ books = [], collections = [], items, eagerCount = 0, 
       title,
       author: book.author,
       coverUrl: book.coverUrl,
+      thumbUrl: book.thumbUrl,
       meta: null,
     };
   });
@@ -57,7 +59,7 @@ export function BookGrid({ books = [], collections = [], items, eagerCount = 0, 
       {entries.map((entry, index) => (
         <li key={entry.key} className={`book-grid__item${revealOnScroll ? ' reveal-on-scroll' : ''}`}>
           <Link to={entry.href} className="book-tile">
-            <BookCover bookId={entry.coverBookId} title={entry.title} coverUrl={entry.coverUrl} eager={index < eagerCount} />
+            <BookCover bookId={entry.coverBookId} title={entry.title} coverUrl={entry.coverUrl} thumbUrl={entry.thumbUrl} eager={index < eagerCount} />
             {showTitles ? <span className="book-tile__title">{entry.title}</span> : null}
             {showAuthors && entry.author && (entry.kind !== 'collection' || showCollectionDetails) ? <span className="book-tile__author">{entry.author}</span> : null}
             {entry.meta && (entry.kind !== 'collection' || showCollectionDetails) ? <span className="book-tile__author">{entry.meta}</span> : null}
