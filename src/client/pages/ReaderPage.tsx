@@ -141,6 +141,9 @@ export function ReaderPage() {
   const chapterIndex = findChapterForUnit(chapters, activeUnit?.id);
   const activeChapter = chapterIndex >= 0 ? chapters[chapterIndex] : null;
   const [bookSections, setBookSections] = useState<ReadingSection[]>([]);
+  const [advancedControlsOpen, setAdvancedControlsOpen] = useState<boolean>(
+    () => typeof window === 'undefined' || window.innerWidth > 660,
+  );
   const activeDecoratedHtml = bundle && activeUnit ? decorateScriptureHtml(activeUnit.html) : '';
 
   useEffect(() => {
@@ -183,7 +186,12 @@ export function ReaderPage() {
     const top = el.getBoundingClientRect().top + window.scrollY - anchor.offset;
     window.scrollTo({ top: Math.max(0, top), left: 0, behavior: 'auto' });
   }, [readingSections]);
-  const setReadingMode = (mode: AppSettings['readingMode']): void => {
+  const handleModeButton = (mode: AppSettings['readingMode']): void => {
+    if (mode === 'advanced' && readingMode === 'advanced') {
+      setAdvancedControlsOpen((v) => !v);
+      return;
+    }
+    if (mode === 'advanced') setAdvancedControlsOpen(true);
     void updateSettings({ readingMode: mode });
   };
   const goToChapter = (unitId: string): void => {
@@ -208,12 +216,7 @@ export function ReaderPage() {
     // Never leave the reader empty: restoring all available sections acts as Show All.
     setReadingSections(next.length > 0 ? next : [...bookSections]);
   };
-  const currentPreset =
-    bookSections.length > 0 && bookSections.every((k) => readingSections.includes(k))
-      ? 'all'
-      : readingSections.length === 1 && bookSections.includes(readingSections[0])
-        ? readingSections[0]
-        : 'custom';
+
 
   const tracker = useReadingTracker(bookId, bundleState.status === 'ready' && Boolean(activeUnit));
 
@@ -632,7 +635,7 @@ export function ReaderPage() {
                   type="button"
                   className={`reader-mode-btn${readingMode === 'default' ? ' is-active' : ''}`}
                   aria-pressed={readingMode === 'default'}
-                  onClick={() => setReadingMode('default')}
+                  onClick={() => handleModeButton('default')}
                 >
                   {isEnLocale ? 'Default View' : 'இயல்பான வாசிப்பு'}
                 </button>
@@ -640,53 +643,61 @@ export function ReaderPage() {
                   type="button"
                   className={`reader-mode-btn${readingMode === 'advanced' ? ' is-active' : ''}`}
                   aria-pressed={readingMode === 'advanced'}
-                  onClick={() => setReadingMode('advanced')}
+                  onClick={() => handleModeButton('advanced')}
                 >
                   {isEnLocale ? 'Advanced View' : 'மேம்பட்ட வாசிப்பு'}
                 </button>
+                {readingMode === 'advanced' ? (
+                  <button
+                    type="button"
+                    className={`reader-view-collapse${advancedControlsOpen ? ' is-open' : ''}`}
+                    aria-label={advancedControlsOpen
+                      ? (isEnLocale ? 'Collapse reading options' : 'வாசிப்பு விருப்பங்களை மூடு')
+                      : (isEnLocale ? 'Expand reading options' : 'வாசிப்பு விருப்பங்களைத் திற')}
+                    aria-expanded={advancedControlsOpen}
+                    aria-controls="reader-advanced-controls"
+                    title={advancedControlsOpen
+                      ? (isEnLocale ? 'Collapse reading options' : 'வாசிப்பு விருப்பங்களை மூடு')
+                      : (isEnLocale ? 'Expand reading options' : 'வாசிப்பு விருப்பங்களைத் திற')}
+                    onClick={() => setAdvancedControlsOpen((v) => !v)}
+                  >
+                    <ChevronRightIcon width={20} height={20} />
+                  </button>
+                ) : null}
               </div>
-              {readingMode === 'advanced' && bookSections.length > 0 ? (<div className="reader-view-bar__chips">
-                {bookSections.map((key) => {
-                  const active = readingSections.includes(key);
-                  return (
-                    <button
-                      key={key}
-                      type="button"
-                      className={`reader-view-chip${active ? ' is-active' : ''}`}
-                      aria-pressed={active}
-                      onClick={() => toggleReadingSection(key)}
-                    >
-                      <span className="reader-view-chip__dot" aria-hidden="true" />
-                      {READING_SECTION_LABELS[key][isEnLocale ? 'en' : 'ta']}
-                    </button>
-                  );
-                })}
-                <button
-                  type="button"
-                  className="reader-view-chip reader-view-chip--all"
-                  onClick={() => setReadingSections([...bookSections])}
-                >
-                  {isEnLocale ? 'Show All' : 'அனைத்தும்'}
-                </button>
-              </div>) : null}
-              {readingMode === 'advanced' && bookSections.length > 0 ? (<label className="reader-view-preset">
-                <span className="sr-only">{isEnLocale ? 'Reading preset' : 'வாசிப்பு முறை'}</span>
-                <select
-                  value={currentPreset}
-                  onChange={(e) => {
-                    const v = e.target.value;
-                    if (v === 'all') setReadingSections([...bookSections]);
-                    else if (v !== 'custom') setReadingSections([v as ReadingSection]);
-                  }}
-                >
-                  <option value="custom">{isEnLocale ? 'Custom' : 'தனிப்பயன்'}</option>
-                  <option value="all">{isEnLocale ? 'Full Reading' : 'முழு வாசிப்பு'}</option>
-                  {bookSections.includes('sloka') ? <option value="sloka">{isEnLocale ? 'Verse Text only' : 'ஸ்லோகம் மட்டும்'}</option> : null}
-                  {bookSections.includes('synonyms') ? <option value="synonyms">{isEnLocale ? 'Synonyms only' : 'சொற்பொருள் மட்டும்'}</option> : null}
-                  {bookSections.includes('translation') ? <option value="translation">{isEnLocale ? 'Translation only' : 'மொழிபெயர்ப்பு மட்டும்'}</option> : null}
-                  {bookSections.includes('purport') ? <option value="purport">{isEnLocale ? 'Purport only' : 'பொருளுரை மட்டும்'}</option> : null}
-                </select>
-              </label>) : null}
+              <div
+                id="reader-advanced-controls"
+                className={`reader-advanced-controls${readingMode === 'advanced' && advancedControlsOpen ? ' is-open' : ''}`}
+              >
+                <div className="reader-advanced-controls__inner">
+                  {readingMode === 'advanced' && bookSections.length > 0 ? (
+                    <div className="reader-view-bar__chips">
+                      {bookSections.map((key) => {
+                        const active = readingSections.includes(key);
+                        return (
+                          <button
+                            key={key}
+                            type="button"
+                            className={`reader-view-chip${active ? ' is-active' : ''}`}
+                            aria-pressed={active}
+                            onClick={() => toggleReadingSection(key)}
+                          >
+                            <span className="reader-view-chip__dot" aria-hidden="true" />
+                            {READING_SECTION_LABELS[key][isEnLocale ? 'en' : 'ta']}
+                          </button>
+                        );
+                      })}
+                      <button
+                        type="button"
+                        className="reader-view-chip reader-view-chip--all"
+                        onClick={() => setReadingSections([...bookSections])}
+                      >
+                        {isEnLocale ? 'Show All' : 'அனைத்தும்'}
+                      </button>
+                    </div>
+                  ) : null}
+                </div>
+              </div>
             </div>
           ) : null}
         </div>
