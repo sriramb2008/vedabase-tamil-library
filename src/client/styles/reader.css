@@ -160,15 +160,47 @@
   color: var(--header-text-soft);
 }
 
-@media (max-width: 660px) {
-  .reader-toolbar .reader-tool__label {
-    display: none;
-  }
+/* Prominent Table of Contents button in the reader toolbar */
+.reader-tool--toc {
+  min-height: 44px;
+  padding: 6px 12px;
+  gap: 8px;
+  border: 1px solid var(--nav-border, #b8862c);
+  border-radius: 10px;
+  background: var(--nav-hover, rgba(212, 162, 76, 0.22));
+  color: var(--header-text);
+  font-size: 0.95rem;
+  font-weight: 700;
+  box-shadow: 0 1px 4px rgba(90, 66, 11, 0.12);
+}
 
+.reader-tool--toc:hover:not(:disabled),
+.reader-tool--toc.is-open {
+  background: var(--nav-bg, rgba(212, 162, 76, 0.32));
+  color: var(--header-text);
+}
+
+.reader-tool--toc .reader-tool__label {
+  white-space: nowrap;
+}
+
+@media (max-width: 660px) {
   .reader-toolbar__title {
     text-align: left;
     padding-inline: 2px;
   }
+
+  .reader-tool--toc {
+    padding: 6px 10px;
+    gap: 6px;
+    font-size: 0.88rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .reader-toolbar__group { gap: 0; }
+  .reader-toolbar__group .reader-tool--icon { min-width: 40px; width: 40px; }
+  .reader-tool--toc { padding: 6px 8px; font-size: 0.84rem; }
 }
 
 /* ------------------------------ reading sheet ------------------------------ */
@@ -694,8 +726,12 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  padding: 8px 18px 28px;
+  padding: 8px 16px 28px;
 }
+
+.reader-drawer .toc-item { padding-block: 2px; }
+.reader-drawer .toc-toggle { width: 40px; min-width: 40px; min-height: 48px; }
+.reader-drawer .toc-link--active { background: var(--hover-tint); border-radius: 6px; }
 
 .reader-drawer .toc-link {
   font-size: 1.04rem;

@@ -60,6 +60,9 @@ export function ReaderPage() {
   const [bundleState, setBundleState] = useState<BundleState>({ status: 'loading' });
   const [savedPosition, setSavedPosition] = useState<ReadingPosition | null>(null);
   const [tocOpen, setTocOpen] = useState(false);
+  const tocLabel = typeof document !== 'undefined' && document.documentElement.lang.toLowerCase().startsWith('en')
+    ? 'Table of Contents'
+    : 'உள்ளடக்கம்';
   const [actionError, setActionError] = useState<string | null>(null);
   const [bookmarked, setBookmarked] = useState(false);
 
@@ -507,14 +510,15 @@ export function ReaderPage() {
               </button>
               <button
                 type="button"
-                className="reader-tool"
-                aria-label="உள்ளடக்கத்தைத் திற"
+                className={`reader-tool reader-tool--toc${tocOpen ? ' is-open' : ''}`}
+                aria-label={tocLabel}
+                title={tocLabel}
                 aria-haspopup="dialog"
                 aria-expanded={tocOpen}
                 onClick={() => setTocOpen(true)}
               >
                 <ListIcon width={20} height={20} />
-                <span className="reader-tool__label">உள்ளடக்கம்</span>
+                <span className="reader-tool__label">{tocLabel}</span>
               </button>
             </div>
           </div>
