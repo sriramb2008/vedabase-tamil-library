@@ -1,7 +1,7 @@
 ﻿import { Link } from 'react-router-dom';
 
 /**
- * Contact page. Shows the project contact email provided by the site owner.
+ * Contact page. Shows the project contact link provided by the site owner.
  */
 export function ContactPage() {
   return (
@@ -12,11 +12,11 @@ export function ContactPage() {
       </header>
 
       <section className="prose-section">
-        <h2 className="section-title section-title--small">மின்னஞ்சல்</h2>
+        <h2 className="section-title section-title--small">இணையதளம்</h2>
         <p>
           தொடர்புக்கு:{' '}
-          <a href="mailto:bsriram228@gmail.com" className="text-link">
-            bsriram228@gmail.com
+          <a href="https://tamilbbt.vercel.app/" className="text-link" target="_blank" rel="noreferrer">
+            https://tamilbbt.vercel.app/
           </a>
         </p>
       </section>
